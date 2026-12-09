@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario sobre Asertividad y Establecimiento de Límites en el Entorno Universitario</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        academic: {
+                            50: '#f5f7ff',
+                            100: '#ebf0fe',
+                            200: '#dae3fd',
+                            500: '#4f46e5',
+                            600: '#4338ca',
+                            700: '#3730a3',
+                            800: '#312e81',
+                            900: '#1e1b4b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f0f4f9;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Transiciones suaves entre pasos */
+        .step-panel {
+            animation: fadeInSlide 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes fadeInSlide {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        /* Estilo personalizado para radio buttons accesibles */
+        .radio-card:focus-within {
+            ring: 2px;
+            ring-color: #4f46e5;
+        }
+        /* Scrollbar sutil */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col justify-between antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Barra de progreso fija superior -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+                    <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+                </div>
+                <span class="font-semibold text-sm text-slate-700 truncate">Instrumento de Investigación Universitaria</span>
+            </div>
+
+            <div class="flex items-center gap-3 shrink-0">
+                <span id="progress-text" class="text-xs font-medium text-slate-500 hidden sm:inline">Inicio</span>
+                <button type="button" onclick="openResearcherModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/70 transition-colors cursor-pointer" title="Abrir panel de datos recopilados">
+                    <i data-lucide="database" class="w-3.5 h-3.5"></i>
+                    <span>Modo Investigador</span>
+                    <span id="badge-count" class="ml-0.5 px-1.5 py-0.2 rounded-full bg-indigo-600 text-white text-[10px] font-bold">0</span>
+                </button>
+            </div>
+        </div>
+        <!-- Línea de progreso -->
+        <div class="w-full h-1.5 bg-slate-100 overflow-hidden">
+            <div id="progress-bar" class="h-full bg-indigo-600 transition-all duration-500 ease-out" style="width: 15%"></div>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal Estilo Google Forms -->
+    <main class="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+
+        <!-- Banner de notificación / errores de validación (reemplazo elegante de alert) -->
+        <div id="toast-banner" class="hidden mb-5 rounded-xl border p-4 shadow-sm transition-all duration-300 flex items-start gap-3">
+            <i id="toast-icon" data-lucide="alert-circle" class="w-5 h-5 shrink-0 mt-0.5"></i>
+            <div class="flex-1 text-sm" id="toast-message"></div>
+            <button type="button" onclick="hideToast()" class="text-slate-400 hover:text-slate-600 p-1">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <!-- =====================================================================
+             PASO 0: PANTALLA DE BIENVENIDA / ENCABEZADO
+             ===================================================================== -->
+        <section id="step-0" class="step-panel space-y-5">
+            <!-- Tarjeta principal con franja superior estilo Google Forms -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
+                <div class="h-3 bg-gradient-to-r from-indigo-600 via-blue-600 to-indigo-700"></div>
+                <div class="p-6 sm:p-9">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold mb-4 border border-indigo-100">
+                        <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>
+                        <span>Estudio Académico Universitario</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight leading-snug mb-4">
+                        Cuestionario sobre Asertividad y Establecimiento de Límites en el Entorno Universitario
+                    </h1>
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-6">
+                        Este cuestionario tiene como propósito conocer tus experiencias y percepciones respecto a la comunicación asertiva y el establecimiento de límites personales en la relación con tus compañeros de universidad.
+                    </p>
+
+                    <!-- Bloques informativos de confidencialidad y tiempo -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-7">
+                        <div class="flex items-start gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+                            <div class="p-2 rounded-lg bg-emerald-100/80 text-emerald-700 shrink-0">
+                                <i data-lucide="shield-check" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-semibold text-slate-800">Confidencialidad y Anonimato</h3>
+                                <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">
+                                    Tus respuestas son estrictamente anónimas y se utilizarán únicamente con fines investigativos y académicos.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+                            <div class="p-2 rounded-lg bg-blue-100/80 text-blue-700 shrink-0">
+                                <i data-lucide="clock" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-semibold text-slate-800">Tiempo Estimado: 2 - 3 minutos</h3>
+                                <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">
+                                    Consta de 4 preguntas sociodemográficas y 10 ítems breves sobre tus interacciones cotidianas.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-slate-100 pt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <p class="text-xs text-slate-500 flex items-center gap-1.5">
+                            <span class="text-rose-500 font-bold text-sm">*</span> Indica que la pregunta es obligatoria
+                        </p>
+                        <button type="button" onclick="goToStep(1)" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold text-sm shadow-sm hover:shadow transition-all cursor-pointer">
+                            <span>Comenzar cuestionario</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             PASO 1: SECCIÓN 1 - DATOS SOCIODEMOGRÁFICOS
+             ===================================================================== -->
+        <section id="step-1" class="step-panel hidden space-y-5">
+            <!-- Encabezado de Sección -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
+                <div class="h-2.5 bg-indigo-600"></div>
+                <div class="p-6 sm:p-7">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Sección 1 de 2</span>
+                        <span class="text-xs text-slate-400">Datos generales</span>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Datos Sociodemográficos</h2>
+                    <p class="text-sm text-slate-500 mt-1">Por favor, selecciona la opción que mejor describa tu perfil académico actual.</p>
+                </div>
+            </div>
+
+            <!-- Pregunta Socio 1: Edad -->
+            <div id="card-edad" class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-6 transition-colors">
+                <label class="block text-base font-semibold text-slate-800 mb-4">
+                    1. Edad <span class="text-rose-500">*</span>
+                </label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="group-edad">
+                    <!-- Opciones renderizadas por JS -->
+                </div>
+                <p class="error-msg hidden text-xs text-rose-600 font-medium mt-3 flex items-center gap-1.5">
+                    <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> Por favor, selecciona tu rango de edad.
+                </p>
+            </div>
+
+            <!-- Pregunta Socio 2: Género -->
+            <div id="card-genero" class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-6 transition-colors">
+                <label class="block text-base font-semibold text-slate-800 mb-4">
+                    2. Género <span class="text-rose-500">*</span>
+                </label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="group-genero">
+                    <!-- Opciones renderizadas por JS -->
+                </div>
+                <p class="error-msg hidden text-xs text-rose-600 font-medium mt-3 flex items-center gap-1.5">
+                    <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> Por favor, selecciona una opción de género.
+                </p>
+            </div>
+
+            <!-- Pregunta Socio 3: Facultad o Área de estudio -->
+            <div id="card-facultad" class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-6 transition-colors">
+                <label for="select-facultad" class="block text-base font-semibold text-slate-800 mb-2">
+                    3. Facultad o Área de estudio <span class="text-rose-500">*</span>
+                </label>
+                <p class="text-xs text-slate-500 mb-4">Selecciona el área disciplinar a la que pertenece tu carrera.</p>
+                <div class="relative">
+                    <select id="select-facultad" class="w-full appearance-none rounded-xl border border-slate-300 bg-white px-4 py-3.5 pr-10 text-sm text-slate-800 font-medium focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all cursor-pointer">
+                        <option value="" disabled selected>Elige una facultad o área de estudio...</option>
+                        <option value="Ciencias de la Salud">Ciencias de la Salud</option>
+                        <option value="Ingenierías y Tecnología">Ingenierías y Tecnología</option>
+                        <option value="Ciencias Económicas y Empresariales">Ciencias Económicas y Empresariales</option>
+                        <option value="Ciencias Sociales y Humanidades">Ciencias Sociales y Humanidades</option>
+                        <option value="Artes y Diseño">Artes y Diseño</option>
+                        <option value="Ciencias Exactas y Naturales">Ciencias Exactas y Naturales</option>
+                        <option value="Derecho y Ciencias Políticas">Derecho y Ciencias Políticas</option>
+                    </select>
+                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-500">
+                        <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <p class="error-msg hidden text-xs text-rose-600 font-medium mt-3 flex items-center gap-1.5">
+                    <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> Por favor, selecciona tu facultad o área de estudio.
+                </p>
+            </div>
+
+            <!-- Pregunta Socio 4: Semestre o año actual -->
+            <div id="card-semestre" class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-6 transition-colors">
+                <label class="block text-base font-semibold text-slate-800 mb-4">
+                    4. Semestre o año que cursas actualmente <span class="text-rose-500">*</span>
+                </label>
+                <div class="space-y-2.5" id="group-semestre">
+                    <!-- Opciones renderizadas por JS -->
+                </div>
+                <p class="error-msg hidden text-xs text-rose-600 font-medium mt-3 flex items-center gap-1.5">
+                    <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> Por favor, indica el semestre o año que cursas.
+                </p>
+            </div>
+
+            <!-- Botones de navegación Sección 1 -->
+            <div class="flex items-center justify-between pt-2 pb-6">
+                <button type="button" onclick="goToStep(0)" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-medium text-sm border border-slate-300 shadow-2xs transition-colors cursor-pointer">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    <span>Atrás</span>
+                </button>
+                <button type="button" onclick="validateAndProceedToStep2()" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold text-sm shadow-sm transition-all cursor-pointer">
+                    <span>Siguiente</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             PASO 2: SECCIÓN 2 - ASERTIVIDAD Y LÍMITES INTERPERSONALES (10 PREGUNTAS)
+             ===================================================================== -->
+        <section id="step-2" class="step-panel hidden space-y-5">
+            <!-- Encabezado de Sección 2 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
+                <div class="h-2.5 bg-indigo-600"></div>
+                <div class="p-6 sm:p-7">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Sección 2 de 2</span>
+                        <span id="answered-counter" class="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">0 / 10 respondidas</span>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Asertividad y Límites Interpersonales</h2>
+                    <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+                        Lee cada pregunta con atención y responde con sinceridad según lo que ocurre habitualmente en tu relación con tus compañeros de universidad. No hay respuestas correctas o incorrectas.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Contenedor dinámico para las 10 preguntas -->
+            <div id="questions-container" class="space-y-4"></div>
+
+            <!-- Botones de navegación y envío -->
+            <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 pb-8">
+                <button type="button" onclick="goToStep(1)" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-medium text-sm border border-slate-300 shadow-2xs transition-colors cursor-pointer">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    <span>Atrás</span>
+                </button>
+
+                <div class="flex items-center gap-3">
+                    <button type="button" onclick="clearSection2Answers()" class="px-4 py-3 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-700 hover:bg-slate-200/60 transition-colors cursor-pointer">
+                        Borrar selección
+                    </button>
+                    <button type="button" onclick="submitSurvey()" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold text-sm shadow-sm hover:shadow transition-all cursor-pointer">
+                        <span>Enviar respuestas</span>
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             PASO 3: PANTALLA FINAL DE AGRADECIMIENTO Y RESUMEN ORIENTATIVO
+             ===================================================================== -->
+        <section id="step-3" class="step-panel hidden space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
+                <div class="h-3 bg-gradient-to-r from-emerald-500 to-indigo-600"></div>
+                <div class="p-6 sm:p-9">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mb-4">
+                        <i data-lucide="check-circle-2" class="w-7 h-7"></i>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">¡Respuestas registradas con éxito!</h2>
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-6">
+                        Muchas gracias por tu participación. Tus respuestas han sido almacenadas de forma anónima para el estudio sobre asertividad y límites en el entorno universitario.
+                    </p>
+
+                    <!-- Tarjeta de Resumen Visual / Puntaje Orientativo -->
+                    <div class="rounded-2xl bg-gradient-to-br from-indigo-50/90 via-slate-50 to-blue-50/70 border border-indigo-100 p-5 sm:p-6 mb-7">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                            <div>
+                                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Retroalimentación Orientativa</span>
+                                <h3 class="text-lg font-bold text-slate-900">Tu Perfil de Asertividad y Límites</h3>
+                            </div>
+                            <span id="result-badge" class="self-start sm:self-center px-3 py-1 rounded-full text-xs font-bold">
+                                Nivel Moderado
+                            </span>
+                        </div>
+
+                        <!-- Medidor visual de puntaje -->
+                        <div class="mb-4">
+                            <div class="flex justify-between text-xs font-medium text-slate-600 mb-1.5">
+                                <span>Menor dificultad para poner límites</span>
+                                <span id="result-score-label" class="font-bold text-indigo-700">0 / 50 pts</span>
+                                <span>Mayor dificultad para poner límites</span>
+                            </div>
+                            <div class="w-full h-3.5 bg-slate-200/90 rounded-full overflow-hidden p-0.5">
+                                <div id="result-meter-bar" class="h-full rounded-full transition-all duration-700 bg-indigo-600" style="width: 50%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Indicadores desglosados -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+                            <div class="bg-white/90 rounded-xl p-3.5 border border-slate-200/70">
+                                <div class="text-xs text-slate-500">Índice de Asertividad</div>
+                                <div id="assertiveness-pct" class="text-xl font-bold text-slate-800 mt-0.5">--%</div>
+                                <div class="text-[11px] text-slate-400">Capacidad de decir "no"</div>
+                            </div>
+                            <div class="bg-white/90 rounded-xl p-3.5 border border-slate-200/70">
+                                <div class="text-xs text-slate-500">Sensibilidad a la Presión</div>
+                                <div id="pressure-level" class="text-xl font-bold text-slate-800 mt-0.5">--</div>
+                                <div class="text-[11px] text-slate-400">Influencia de pares</div>
+                            </div>
+                            <div class="bg-white/90 rounded-xl p-3.5 border border-slate-200/70">
+                                <div class="text-xs text-slate-500">Temor al Rechazo</div>
+                                <div id="fear-level" class="text-xl font-bold text-slate-800 mt-0.5">--</div>
+                                <div class="text-[11px] text-slate-400">Preocupación social</div>
+                            </div>
+                        </div>
+
+                        <p id="result-interpretation" class="text-xs sm:text-sm text-slate-600 leading-relaxed bg-white/80 rounded-xl p-4 border border-slate-200/60">
+                            <!-- Interpretación dinámica -->
+                        </p>
+                    </div>
+
+                    <!-- Acciones post-envío -->
+                    <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-between gap-3 pt-2 border-t border-slate-100">
+                        <button type="button" onclick="resetForNewStudent()" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition-all cursor-pointer">
+                            <i data-lucide="user-plus" class="w-4 h-4"></i>
+                            <span>Registrar otra respuesta</span>
+                        </button>
+
+                        <div class="flex flex-col sm:flex-row gap-2.5">
+                            <button type="button" onclick="exportToCSV()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm shadow-2xs transition-colors cursor-pointer">
+                                <i data-lucide="download" class="w-4 h-4"></i>
+                                <span>Descargar CSV (<span class="csv-count-label">1</span>)</span>
+                            </button>
+                            <button type="button" onclick="openResearcherModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm transition-colors cursor-pointer">
+                                <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                                <span>Ver panel de investigador</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer discreto -->
+    <footer class="max-w-3xl mx-auto w-full px-4 sm:px-6 py-6 text-center text-xs text-slate-400">
+        <p>Instrumento de Investigación Académica • Datos almacenados localmente en el navegador del dispositivo</p>
+    </footer>
+
+    <!-- =====================================================================
+         MODAL: MODO INVESTIGADOR (ESTADÍSTICAS Y EXPORTACIÓN CSV)
+         ===================================================================== -->
+    <div id="researcher-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-[fadeInSlide_0.25s_ease-out]">
+            <!-- Header del Modal -->
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center">
+                        <i data-lucide="bar-chart-2" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base">Modo Investigador — Base de Datos</h3>
+                        <p class="text-xs text-slate-500">Gestión de respuestas recopiladas en este navegador</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeResearcherModal()" class="p-2 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 transition-colors cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Cuerpo del Modal -->
+            <div class="p-6 overflow-y-auto space-y-6 flex-1">
+                <!-- KPIs rápidos -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-100">
+                        <div class="text-xs font-medium text-indigo-700">Total Respuestas</div>
+                        <div id="modal-total-responses" class="text-2xl font-bold text-indigo-950 mt-1">0</div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <div class="text-xs font-medium text-slate-500">Puntaje Promedio</div>
+                        <div id="modal-avg-score" class="text-2xl font-bold text-slate-800 mt-1">-- / 50</div>
+                    </div>
+                    <div class="col-span-2 sm:col-span-1 p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <div class="text-xs font-medium text-slate-500">Facultad Principal</div>
+                        <div id="modal-top-faculty" class="text-sm font-bold text-slate-800 mt-1.5 truncate">--</div>
+                    </div>
+                </div>
+
+                <!-- Vista previa de registros recientes -->
+                <div>
+                    <div class="flex items-center justify-between mb-2.5">
+                        <h4 class="text-sm font-semibold text-slate-800">Últimos registros guardados</h4>
+                        <span class="text-xs text-slate-400">Formato codificado (1 a 5) listo para SPSS / Excel</span>
+                    </div>
+
+                    <div id="modal-empty-state" class="text-center py-8 px-4 rounded-xl border border-dashed border-slate-300 bg-slate-50/50">
+                        <i data-lucide="inbox" class="w-8 h-8 text-slate-400 mx-auto mb-2"></i>
+                        <p class="text-sm font-medium text-slate-600">Aún no hay respuestas registradas</p>
+                        <p class="text-xs text-slate-400 mt-1">Completa el cuestionario para comenzar a recopilar datos.</p>
+                    </div>
+
+                    <div id="modal-table-wrapper" class="hidden overflow-x-auto rounded-xl border border-slate-200">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-600 border-b border-slate-200">
+                                    <th class="py-2.5 px-3 font-semibold">#</th>
+                                    <th class="py-2.5 px-3 font-semibold">Fecha/Hora</th>
+                                    <th class="py-2.5 px-3 font-semibold">Edad</th>
+                                    <th class="py-2.5 px-3 font-semibold">Género</th>
+                                    <th class="py-2.5 px-3 font-semibold">Facultad</th>
+                                    <th class="py-2.5 px-3 font-semibold text-right">Puntaje</th>
+                                </tr>
+                            </thead>
+                            <tbody id="modal-table-body" class="divide-y divide-slate-100">
+                                <!-- Filas dinámicas -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Confirmación en línea para borrar datos (sin usar confirm()) -->
+                <div id="delete-confirm-box" class="hidden p-4 rounded-xl bg-rose-50 border border-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="text-xs text-rose-800">
+                        <span class="font-bold block text-sm">¿Eliminar todas las respuestas almacenadas?</span>
+                        Esta acción borrará permanentemente los registros guardados en este navegador.
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" onclick="toggleDeleteConfirm(false)" class="px-3 py-1.5 rounded-lg bg-white text-slate-700 border border-slate-300 text-xs font-medium hover:bg-slate-50 cursor-pointer">
+                            Cancelar
+                        </button>
+                        <button type="button" onclick="clearAllStoredData()" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700 cursor-pointer">
+                            Sí, borrar todo
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer del Modal -->
+            <div class="px-6 py-4 border-t border-slate-200 bg-slate-50 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                <button type="button" id="btn-trigger-delete" onclick="toggleDeleteConfirm(true)" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-colors cursor-pointer">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    <span>Limpiar base de datos</span>
+                </button>
+
+                <div class="flex items-center gap-2.5">
+                    <button type="button" onclick="closeResearcherModal()" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50 transition-colors cursor-pointer">
+                        Cerrar
+                    </button>
+                    <button type="button" onclick="exportToCSV()" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer">
+                        <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                        <span>Exportar CSV (Excel / SPSS)</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. DEFINICIÓN DE DATOS DEL CUESTIONARIO
+        // =========================================================================
+        const STORAGE_KEY = 'encuesta_asertividad_universitaria_v1';
+
+        const DEMOGRAPHIC_OPTIONS = {
+            edad: [
+                'Menos de 18 años',
+                '18 - 20 años',
+                '21 - 23 años',
+                '24 - 26 años',
+                'Más de 26 años'
+            ],
+            genero: [
+                'Femenino',
+                'Masculino',
+                'No binario',
+                'Prefiero no decirlo'
+            ],
+            semestre: [
+                '1.º - 2.º semestre (1.º año)',
+                '3.º - 4.º semestre (2.º año)',
+                '5.º - 6.º semestre (3.º año)',
+                '7.º - 8.º semestre (4.º año)',
+                '9.º semestre en adelante (5.º año o más / Posgrado)'
+            ]
+        };
+
+        const FREQUENCY_SCALE = [
+            { value: 1, label: 'Nunca' },
+            { value: 2, label: 'Rara vez' },
+            { value: 3, label: 'A veces' },
+            { value: 4, label: 'Casi siempre' },
+            { value: 5, label: 'Siempre' }
+        ];
+
+        const AGREEMENT_SCALE = [
+            { value: 1, label: 'Totalmente en desacuerdo' },
+            { value: 2, label: 'En desacuerdo' },
+            { value: 3, label: 'Ni de acuerdo ni en desacuerdo' },
+            { value: 4, label: 'De acuerdo' },
+            { value: 5, label: 'Totalmente de acuerdo' }
+        ];
+
+        // Las 10 preguntas exactas solicitadas
+        const SURVEY_QUESTIONS = [
+            {
+                id: 'q1',
+                number: 1,
+                text: '¿Te resulta difícil decir que no cuando un compañero te pide un favor?',
+                scaleType: 'frequency',
+                dimension: 'assertiveness'
+            },
+            {
+                id: 'q2',
+                number: 2,
+                text: '¿Te cuesta expresar tu opinión cuando no estás de acuerdo con tus compañeros?',
+                scaleType: 'frequency',
+                dimension: 'assertiveness'
+            },
+            {
+                id: 'q3',
+                number: 3,
+                text: '¿Has aceptado realizar un trabajo académico aunque no tengas tiempo?',
+                scaleType: 'frequency',
+                dimension: 'assertiveness'
+            },
+            {
+                id: 'q4',
+                number: 4,
+                text: '¿Sientes presión de tus compañeros para aceptar sus solicitudes?',
+                scaleType: 'frequency',
+                dimension: 'pressure'
+            },
+            {
+                id: 'q5',
+                number: 5,
+                text: '¿Has cambiado tu decisión de rechazar una solicitud porque tus compañeros insistieron?',
+                scaleType: 'frequency',
+                dimension: 'pressure'
+            },
+            {
+                id: 'q6',
+                number: 6,
+                text: '¿Te preocupa que tus compañeros se molesten cuando les dices que no?',
+                scaleType: 'frequency',
+                dimension: 'fear'
+            },
+            {
+                id: 'q7',
+                number: 7,
+                text: '¿Temes ser rechazado o excluido por no aceptar una solicitud?',
+                scaleType: 'frequency',
+                dimension: 'fear'
+            },
+            {
+                id: 'q8',
+                number: 8,
+                text: '¿Has aceptado hacer algo que no querías por miedo a quedar mal con tus compañeros?',
+                scaleType: 'frequency',
+                dimension: 'fear'
+            },
+            {
+                id: 'q9',
+                number: 9,
+                text: '¿Con qué frecuencia aceptas solicitudes de tus compañeros aunque no quieras hacerlo?',
+                scaleType: 'frequency',
+                dimension: 'assertiveness'
+            },
+            {
+                id: 'q10',
+                number: 10,
+                text: '¿Consideras que tienes dificultades para establecer límites personales con tus compañeros universitarios?',
+                scaleType: 'agreement',
+                dimension: 'assertiveness'
+            }
+        ];
+
+        // Estado actual del formulario en curso
+        let currentStep = 0;
+        let formState = {
+            edad: '',
+            genero: '',
+            facultad: '',
+            semestre: '',
+            answers: {} // { q1: 3, q2: 4, ... }
+        };
+
+        // =========================================================================
+        // 2. INICIALIZACIÓN Y RENDERIZADO DE INTERFAZ
+        // =========================================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            renderDemographicOptions();
+            renderSurveyQuestions();
+            updateSavedCountBadges();
+            updateProgressUI(0);
+            lucide.createIcons();
+        });
+
+        function renderDemographicOptions() {
+            // Renderizar Edad
+            const edadContainer = document.getElementById('group-edad');
+            edadContainer.innerHTML = DEMOGRAPHIC_OPTIONS.edad.map((opt, idx) => `
+                <label class="radio-card flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/30 cursor-pointer transition-all select-none">
+                    <input type="radio" name="edad" value="${opt}" class="w-4 h-4 text-indigo-600 border-slate-300 focus:ring-indigo-500 accent-indigo-600" onchange="handleDemographicChange('edad', this.value)">
+                    <span class="text-sm font-medium text-slate-700">${opt}</span>
+                </label>
+            `).join('');
+
+            // Renderizar Género
+            const generoContainer = document.getElementById('group-genero');
+            generoContainer.innerHTML = DEMOGRAPHIC_OPTIONS.genero.map((opt) => `
+                <label class="radio-card flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/30 cursor-pointer transition-all select-none">
+                    <input type="radio" name="genero" value="${opt}" class="w-4 h-4 text-indigo-600 border-slate-300 focus:ring-indigo-500 accent-indigo-600" onchange="handleDemographicChange('genero', this.value)">
+                    <span class="text-sm font-medium text-slate-700">${opt}</span>
+                </label>
+            `).join('');
+
+            // Renderizar Semestre
+            const semestreContainer = document.getElementById('group-semestre');
+            semestreContainer.innerHTML = DEMOGRAPHIC_OPTIONS.semestre.map((opt) => `
+                <label class="radio-card flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/30 cursor-pointer transition-all select-none">
+                    <input type="radio" name="semestre" value="${opt}" class="w-4 h-4 text-indigo-600 border-slate-300 focus:ring-indigo-500 accent-indigo-600" onchange="handleDemographicChange('semestre', this.value)">
+                    <span class="text-sm font-medium text-slate-700">${opt}</span>
+                </label>
+            `).join('');
+
+            // Listener para Facultad
+            document.getElementById('select-facultad').addEventListener('change', (e) => {
+                handleDemographicChange('facultad', e.target.value);
+            });
+        }
+
+        function renderSurveyQuestions() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = SURVEY_QUESTIONS.map((q) => {
+                const scale = q.scaleType === 'frequency' ? FREQUENCY_SCALE : AGREEMENT_SCALE;
+                const isAgreement = q.scaleType === 'agreement';
+
+                // Diseño responsivo: en escritorio 5 columnas horizontales limpias; en móvil botones táctiles cómodos
+                const optionsHTML = scale.map((item) => `
+                    <label class="group relative flex sm:flex-col items-center justify-between sm:justify-center gap-3 sm:gap-2 p-3 sm:p-3.5 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 hover:bg-indigo-50/40 cursor-pointer transition-all select-none text-left sm:text-center has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/80 has-[:checked]:ring-1 has-[:checked]:ring-indigo-600">
+                        <span class="text-xs sm:text-[13px] font-medium text-slate-700 group-has-[:checked]:text-indigo-900 group-has-[:checked]:font-semibold leading-tight order-1 sm:order-2">
+                            ${item.label}
+                        </span>
+                        <input
+                            type="radio"
+                            name="${q.id}"
+                            value="${item.value}"
+                            class="w-4 h-4 sm:w-4.5 sm:h-4.5 text-indigo-600 border-slate-300 focus:ring-indigo-500 accent-indigo-600 shrink-0 order-2 sm:order-1"
+                            onchange="handleQuestionChange('${q.id}', ${item.value})"
+                        >
+                    </label>
+                `).join('');
+
+                return `
+                    <div id="card-${q.id}" class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-6 transition-all">
+                        <div class="flex items-start gap-3 mb-4">
+                            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-xs shrink-0 mt-0.5 border border-indigo-100">
+                                ${q.number}
+                            </span>
+                            <div class="flex-1">
+                                <h3 class="text-base font-semibold text-slate-800 leading-snug">
+                                    ${q.text} <span class="text-rose-500">*</span>
+                                </h3>
+                                ${isAgreement ? '<span class="inline-block mt-1 text-[11px] font-medium text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">Escala de grado de acuerdo</span>' : ''}
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 sm:gap-2.5">
+                            ${optionsHTML}
+                        </div>
+
+                        <p class="error-msg hidden text-xs text-rose-600 font-medium mt-3 flex items-center gap-1.5">
+                            <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> Por favor, selecciona una opción para continuar.
+                        </p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 3. MANEJO DE ESTADO Y VALIDACIÓN
+        // =========================================================================
+        function handleDemographicChange(field, value) {
+            formState[field] = value;
+            const card = document.getElementById(`card-${field}`);
+            if (card) {
+                card.classList.remove('border-rose-400', 'bg-rose-50/20');
+                const err = card.querySelector('.error-msg');
+                if (err) err.classList.add('hidden');
+            }
+            updateVisualSelectionStyles();
+        }
+
+        function handleQuestionChange(questionId, value) {
+            formState.answers[questionId] = Number(value);
+            const card = document.getElementById(`card-${questionId}`);
+            if (card) {
+                card.classList.remove('border-rose-400', 'bg-rose-50/20');
+                const err = card.querySelector('.error-msg');
+                if (err) err.classList.add('hidden');
+            }
+            updateAnsweredCounter();
+        }
+
+        function updateVisualSelectionStyles() {
+            // Resaltar tarjetas de radio seleccionadas en Sección 1
+            ['edad', 'genero', 'semestre'].forEach((field) => {
+                const radios = document.querySelectorAll(`input[name="${field}"]`);
+                radios.forEach((radio) => {
+                    const label = radio.closest('label');
+                    if (radio.checked) {
+                        label.classList.add('border-indigo-600', 'bg-indigo-50/70', 'ring-1', 'ring-indigo-600');
+                    } else {
+                        label.classList.remove('border-indigo-600', 'bg-indigo-50/70', 'ring-1', 'ring-indigo-600');
+                    }
+                });
+            });
+        }
+
+        function updateAnsweredCounter() {
+            const count = Object.keys(formState.answers).length;
+            const counterEl = document.getElementById('answered-counter');
+            if (counterEl) {
+                counterEl.textContent = `${count} / ${SURVEY_QUESTIONS.length} respondidas`;
+                if (count === SURVEY_QUESTIONS.length) {
+                    counterEl.classList.remove('bg-slate-100', 'text-slate-500');
+                    counterEl.classList.add('bg-emerald-100', 'text-emerald-800');
+                } else {
+                    counterEl.classList.add('bg-slate-100', 'text-slate-500');
+                    counterEl.classList.remove('bg-emerald-100', 'text-emerald-800');
+                }
+            }
+            // Actualizar progreso fino dentro del paso 2
+            if (currentStep === 2) {
+                const pct = 55 + Math.round((count / SURVEY_QUESTIONS.length) * 35);
+                document.getElementById('progress-bar').style.width = `${pct}%`;
+            }
+        }
+
+        function validateAndProceedToStep2() {
+            hideToast();
+            const requiredFields = ['edad', 'genero', 'facultad', 'semestre'];
+            let firstInvalidCard = null;
+            let missingCount = 0;
+
+            requiredFields.forEach((field) => {
+                const card = document.getElementById(`card-${field}`);
+                const err = card.querySelector('.error-msg');
+                if (!formState[field]) {
+                    missingCount++;
+                    card.classList.add('border-rose-400', 'bg-rose-50/20');
+                    err.classList.remove('hidden');
+                    if (!firstInvalidCard) firstInvalidCard = card;
+                } else {
+                    card.classList.remove('border-rose-400', 'bg-rose-50/20');
+                    err.classList.add('hidden');
+                }
+            });
+
+            if (missingCount > 0) {
+                showToast(`Por favor, completa todos los datos sociodemográficos obligatorios (${missingCount} pendiente${missingCount > 1 ? 's' : ''}).`, 'error');
+                firstInvalidCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+
+            goToStep(2);
+        }
+
+        function clearSection2Answers() {
+            formState.answers = {};
+            SURVEY_QUESTIONS.forEach((q) => {
+                const radios = document.querySelectorAll(`input[name="${q.id}"]`);
+                radios.forEach(r => r.checked = false);
+                const card = document.getElementById(`card-${q.id}`);
+                card.classList.remove('border-rose-400', 'bg-rose-50/20');
+                card.querySelector('.error-msg').classList.add('hidden');
+            });
+            updateAnsweredCounter();
+            showToast('Se han borrado las selecciones de esta sección.', 'info');
+        }
+
+        function submitSurvey() {
+            hideToast();
+            let firstInvalidCard = null;
+            let missingCount = 0;
+
+            SURVEY_QUESTIONS.forEach((q) => {
+                const card = document.getElementById(`card-${q.id}`);
+                const err = card.querySelector('.error-msg');
+                if (!formState.answers[q.id]) {
+                    missingCount++;
+                    card.classList.add('border-rose-400', 'bg-rose-50/20');
+                    err.classList.remove('hidden');
+                    if (!firstInvalidCard) firstInvalidCard = card;
+                } else {
+                    card.classList.remove('border-rose-400', 'bg-rose-50/20');
+                    err.classList.add('hidden');
+                }
+            });
+
+            if (missingCount > 0) {
+                showToast(`Aún te falta responder ${missingCount} pregunta${missingCount > 1 ? 's' : ''} antes de enviar el cuestionario.`, 'error');
+                firstInvalidCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+
+            // Calcular métricas orientativas y guardar registro
+            const evaluation = calculateEvaluation(formState.answers);
+            saveResponseToStorage(evaluation);
+            renderResultsScreen(evaluation);
+            goToStep(3);
+        }
+
+        // =========================================================================
+        // 4. NAVEGACIÓN ENTRE PASOS Y NOTIFICACIONES
+        // =========================================================================
+        function goToStep(stepNumber) {
+            hideToast();
+            currentStep = stepNumber;
+
+            [0, 1, 2, 3].forEach((idx) => {
+                const el = document.getElementById(`step-${idx}`);
+                if (idx === stepNumber) {
+                    el.classList.remove('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+
+            updateProgressUI(stepNumber);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            lucide.createIcons();
+        }
+
+        function updateProgressUI(stepNumber) {
+            const progressBar = document.getElementById('progress-bar');
+            const progressText = document.getElementById('progress-text');
+
+            if (stepNumber === 0) {
+                progressBar.style.width = '15%';
+                progressText.textContent = 'Introducción';
+            } else if (stepNumber === 1) {
+                progressBar.style.width = '45%';
+                progressText.textContent = 'Sección 1 de 2 • Datos Sociodemográficos';
+            } else if (stepNumber === 2) {
+                const count = Object.keys(formState.answers).length;
+                const pct = 55 + Math.round((count / SURVEY_QUESTIONS.length) * 35);
+                progressBar.style.width = `${pct}%`;
+                progressText.textContent = 'Sección 2 de 2 • Cuestionario';
+            } else if (stepNumber === 3) {
+                progressBar.style.width = '100%';
+                progressText.textContent = 'Completado (100%)';
+            }
+        }
+
+        function showToast(message, type = 'error') {
+            const banner = document.getElementById('toast-banner');
+            const msgEl = document.getElementById('toast-message');
+            const iconEl = document.getElementById('toast-icon');
+
+            banner.classList.remove('hidden', 'bg-rose-50', 'border-rose-200', 'text-rose-800', 'bg-indigo-50', 'border-indigo-200', 'text-indigo-800');
+
+            if (type === 'error') {
+                banner.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
+                iconEl.setAttribute('data-lucide', 'alert-circle');
+            } else {
+                banner.classList.add('bg-indigo-50', 'border-indigo-200', 'text-indigo-800');
+                iconEl.setAttribute('data-lucide', 'info');
+            }
+
+            msgEl.textContent = message;
+            lucide.createIcons();
+        }
+
+        function hideToast() {
+            document.getElementById('toast-banner').classList.add('hidden');
+        }
+
+        // =========================================================================
+        // 5. CÁLCULO DE PUNTAJE ORIENTATIVO Y PANTALLA FINAL
+        // =========================================================================
+        function calculateEvaluation(answers) {
+            // Cada ítem puntúa de 1 a 5 (donde mayor puntaje = mayor dificultad para establecer límites / menor asertividad)
+            // Rango total: 10 (muy alta asertividad) a 50 (alta dificultad para poner límites)
+            let totalScore = 0;
+            Object.values(answers).forEach(val => totalScore += val);
+
+            // Subdimensiones
+            const assertivenessRaw = answers.q1 + answers.q2 + answers.q3 + answers.q9 + answers.q10; // min 5, max 25
+            const pressureRaw = answers.q4 + answers.q5; // min 2, max 10
+            const fearRaw = answers.q6 + answers.q7 + answers.q8; // min 3, max 15
+
+            // Índice de asertividad inverso (100% = totalmente asertivo, 0% = máxima dificultad)
+            const assertivenessPct = Math.round(((25 - assertivenessRaw) / 20) * 100);
+
+            const pressureLabel = pressureRaw <= 4 ? 'Baja' : (pressureRaw <= 7 ? 'Moderada' : 'Alta');
+            const fearLabel = fearRaw <= 6 ? 'Bajo' : (fearRaw <= 10 ? 'Moderado' : 'Alto');
+
+            let category = '';
+            let badgeClasses = '';
+            let meterColor = '';
+            let interpretation = '';
+
+            if (totalScore <= 22) {
+                category = 'Asertividad Alta y Límites Claros';
+                badgeClasses = 'bg-emerald-100 text-emerald-800 border border-emerald-200';
+                meterColor = 'bg-emerald-500';
+                interpretation = 'Tus respuestas reflejan una sólida capacidad para comunicar tus desacuerdos, gestionar tu tiempo académico y decir "no" de manera respetuosa sin sentir culpa excesiva ni ceder ante la presión de tus compañeros.';
+            } else if (totalScore <= 35) {
+                category = 'Asertividad Moderada / Situacional';
+                badgeClasses = 'bg-amber-100 text-amber-800 border border-amber-200';
+                meterColor = 'bg-amber-500';
+                interpretation = 'Logras establecer límites en varias situaciones, pero en ocasiones cedes ante la insistencia o aceptas compromisos académicos por evitar incomodidad social. Practicar respuestas breves y firmes puede fortalecer tu autonomía.';
+            } else {
+                category = 'Alta Dificultad para Establecer Límites';
+                badgeClasses = 'bg-rose-100 text-rose-800 border border-rose-200';
+                meterColor = 'bg-rose-500';
+                interpretation = 'Tus respuestas sugieren que sueles priorizar las peticiones o aprobación de tus compañeros por encima de tu propio tiempo y bienestar académico. Fortalecer habilidades de comunicación asertiva te ayudará a proteger tus límites personales.';
+            }
+
+            return {
+                totalScore,
+                assertivenessPct,
+                pressureLabel,
+                fearLabel,
+                category,
+                badgeClasses,
+                meterColor,
+                interpretation
+            };
+        }
+
+        function renderResultsScreen(evaluation) {
+            const badge = document.getElementById('result-badge');
+            badge.textContent = evaluation.category;
+            badge.className = `self-start sm:self-center px-3.5 py-1 rounded-full text-xs font-bold ${evaluation.badgeClasses}`;
+
+            document.getElementById('result-score-label').textContent = `${evaluation.totalScore} / 50 pts`;
+
+            const meter = document.getElementById('result-meter-bar');
+            const pctWidth = Math.min(100, Math.max(8, ((evaluation.totalScore - 10) / 40) * 100));
+            meter.className = `h-full rounded-full transition-all duration-700 ${evaluation.meterColor}`;
+            meter.style.width = `${pctWidth}%`;
+
+            document.getElementById('assertiveness-pct').textContent = `${evaluation.assertivenessPct}%`;
+            document.getElementById('pressure-level').textContent = evaluation.pressureLabel;
+            document.getElementById('fear-level').textContent = evaluation.fearLabel;
+            document.getElementById('result-interpretation').textContent = evaluation.interpretation;
+        }
+
+        function resetForNewStudent() {
+            formState = {
+                edad: '',
+                genero: '',
+                facultad: '',
+                semestre: '',
+                answers: {}
+            };
+
+            // Limpiar inputs de Sección 1
+            ['edad', 'genero', 'semestre'].forEach((field) => {
+                document.querySelectorAll(`input[name="${field}"]`).forEach(r => r.checked = false);
+                const card = document.getElementById(`card-${field}`);
+                card.classList.remove('border-rose-400', 'bg-rose-50/20');
+                card.querySelector('.error-msg').classList.add('hidden');
+            });
+            updateVisualSelectionStyles();
+
+            const selectFac = document.getElementById('select-facultad');
+            selectFac.value = '';
+            const cardFac = document.getElementById('card-facultad');
+            cardFac.classList.remove('border-rose-400', 'bg-rose-50/20');
+            cardFac.querySelector('.error-msg').classList.add('hidden');
+
+            // Limpiar inputs de Sección 2
+            SURVEY_QUESTIONS.forEach((q) => {
+                document.querySelectorAll(`input[name="${q.id}"]`).forEach(r => r.checked = false);
+                const card = document.getElementById(`card-${q.id}`);
+                card.classList.remove('border-rose-400', 'bg-rose-50/20');
+                card.querySelector('.error-msg').classList.add('hidden');
+            });
+
+            updateAnsweredCounter();
+            goToStep(0);
+        }
+
+        // =========================================================================
+        // 6. ALMACENAMIENTO LOCAL, MODO INVESTIGADOR Y EXPORTACIÓN CSV
+        // =========================================================================
+        function getStoredResponses() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                console.error('Error leyendo localStorage:', e);
+                return [];
+            }
+        }
+
+        function saveResponseToStorage(evaluation) {
+            try {
+                const existing = getStoredResponses();
+                const now = new Date();
+                const record = {
+                    id: existing.length + 1,
+                    timestamp: now.toISOString(),
+                    fechaLocal: now.toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' }),
+                    edad: formState.edad,
+                    genero: formState.genero,
+                    facultad: formState.facultad,
+                    semestre: formState.semestre,
+                    answers: { ...formState.answers },
+                    totalScore: evaluation.totalScore,
+                    perfil: evaluation.category
+                };
+                existing.push(record);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
+                updateSavedCountBadges();
+            } catch (e) {
+                console.error('Error guardando en localStorage:', e);
+            }
+        }
+
+        function updateSavedCountBadges() {
+            const count = getStoredResponses().length;
+            const badge = document.getElementById('badge-count');
+            if (badge) badge.textContent = count;
+
+            document.querySelectorAll('.csv-count-label').forEach(el => {
+                el.textContent = `${count} reg.`;
+            });
+        }
+
+        function openResearcherModal() {
+            toggleDeleteConfirm(false);
+            renderResearcherDashboard();
+            const modal = document.getElementById('researcher-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeResearcherModal() {
+            const modal = document.getElementById('researcher-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function toggleDeleteConfirm(show) {
+            const box = document.getElementById('delete-confirm-box');
+            const trigger = document.getElementById('btn-trigger-delete');
+            if (show) {
+                box.classList.remove('hidden');
+                trigger.classList.add('hidden');
+            } else {
+                box.classList.add('hidden');
+                trigger.classList.remove('hidden');
+            }
+        }
+
+        function clearAllStoredData() {
+            localStorage.removeItem(STORAGE_KEY);
+            updateSavedCountBadges();
+            toggleDeleteConfirm(false);
+            renderResearcherDashboard();
+        }
+
+        function renderResearcherDashboard() {
+            const responses = getStoredResponses();
+            const total = responses.length;
+
+            document.getElementById('modal-total-responses').textContent = total;
+
+            const emptyState = document.getElementById('modal-empty-state');
+            const tableWrapper = document.getElementById('modal-table-wrapper');
+            const tbody = document.getElementById('modal-table-body');
+
+            if (total === 0) {
+                document.getElementById('modal-avg-score').textContent = '-- / 50';
+                document.getElementById('modal-top-faculty').textContent = '--';
+                emptyState.classList.remove('hidden');
+                tableWrapper.classList.add('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            tableWrapper.classList.remove('hidden');
+
+            // Promedio
+            const sum = responses.reduce((acc, r) => acc + (r.totalScore || 0), 0);
+            const avg = (sum / total).toFixed(1);
+            document.getElementById('modal-avg-score').textContent = `${avg} / 50`;
+
+            // Facultad más frecuente
+            const freq = {};
+            responses.forEach(r => {
+                freq[r.facultad] = (freq[r.facultad] || 0) + 1;
+            });
+            const topFac = Object.entries(freq).sort((a, b) => b[1] - a[1])[0][0];
+            document.getElementById('modal-top-faculty').textContent = topFac;
+
+            // Renderizar tabla (más recientes arriba)
+            const reversed = [...responses].reverse();
+            tbody.innerHTML = reversed.map((r, idx) => `
+                <tr class="hover:bg-slate-50/90">
+                    <td class="py-2.5 px-3 font-medium text-slate-500">${total - idx}</td>
+                    <td class="py-2.5 px-3 text-slate-600 whitespace-nowrap">${r.fechaLocal}</td>
+                    <td class="py-2.5 px-3 text-slate-700 whitespace-nowrap">${r.edad}</td>
+                    <td class="py-2.5 px-3 text-slate-700">${r.genero}</td>
+                    <td class="py-2.5 px-3 text-slate-700 max-w-[160px] truncate" title="${r.facultad}">${r.facultad}</td>
+                    <td class="py-2.5 px-3 text-right font-bold text-indigo-700">${r.totalScore} pts</td>
+                </tr>
+            `).join('');
+        }
+
+        function exportToCSV() {
+            const responses = getStoredResponses();
+            if (responses.length === 0) {
+                closeResearcherModal();
+                showToast('No hay respuestas guardadas todavía para exportar a CSV.', 'info');
+                return;
+            }
+
+            // Encabezados claros para Excel / SPSS (incluye valores numéricos 1-5 y etiquetas)
+            const headers = [
+                'ID_Registro',
+                'Fecha_Hora',
+                'Edad',
+                'Genero',
+                'Facultad_Area',
+                'Semestre_Actual',
+                'P1_Dificil_Decir_No',
+                'P2_Cuesta_Expresar_Opinion',
+                'P3_Aceptar_Trabajo_Sin_Tiempo',
+                'P4_Presion_Companeros',
+                'P5_Cambiar_Decision_Insistencia',
+                'P6_Preocupacion_Molestar',
+                'P7_Temor_Rechazo_Exclusion',
+                'P8_Aceptar_Por_Miedo_Quedar_Mal',
+                'P9_Frecuencia_Aceptar_Sin_Querer',
+                'P10_Dificultad_Limites_Personales',
+                'Puntaje_Total_10_50',
+                'Categoria_Orientativa'
+            ];
+
+            const escapeCSV = (val) => {
+                if (val === null || val === undefined) return '""';
+                const str = String(val).replace(/"/g, '""');
+                return `"${str}"`;
+            };
+
+            const rows = responses.map((r, index) => {
+                const a = r.answers || {};
+                return [
+                    index + 1,
+                    r.fechaLocal,
+                    r.edad,
+                    r.genero,
+                    r.facultad,
+                    r.semestre,
+                    a.q1 || '',
+                    a.q2 || '',
+                    a.q3 || '',
+                    a.q4 || '',
+                    a.q5 || '',
+                    a.q6 || '',
+                    a.q7 || '',
+                    a.q8 || '',
+                    a.q9 || '',
+                    a.q10 || '',
+                    r.totalScore,
+                    r.perfil
+                ].map(escapeCSV).join(';'); // Punto y coma facilita apertura directa en Excel en español
+            });
+
+            // BOM UTF-8 (\uFEFF) para que Excel reconozca tildes y la "ñ" correctamente
+            const csvContent = '\uFEFF' + [headers.map(escapeCSV).join(';'), ...rows].join('\r\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement('a');
+            const dateStamp = new Date().toISOString().slice(0, 10);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `Datos_Asertividad_Universitaria_${dateStamp}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        // Cerrar modal al hacer clic fuera del contenedor
+        document.getElementById('researcher-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'researcher-modal') {
+                closeResearcherModal();
+            }
+        });
+    </script>
+</body>
+</html>
