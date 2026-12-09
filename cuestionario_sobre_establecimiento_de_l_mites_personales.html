@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cuestionario sobre Establecimiento de Límites Personales y Asertividad</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              300: '#a5b4fc',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #f3f4f8;
+      color: #1f2937;
+    }
+    /* Transiciones suaves para tarjetas y saltos condicionales */
+    .question-card {
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .question-card:focus-within {
+      border-left-color: #4f46e5;
+      box-shadow: 0 4px 20px -2px rgba(79, 70, 229, 0.08);
+    }
+    .error-ring {
+      border-color: #ef4444 !important;
+      background-color: #fef2f2 !important;
+    }
+    /* Estilización personalizada para radio y checkbox */
+    input[type="radio"], input[type="checkbox"] {
+      accent-color: #4f46e5;
+      width: 1.15rem;
+      height: 1.15rem;
+      cursor: pointer;
+    }
+    /* Animación de entrada */
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-in {
+      animation: fadeSlideIn 0.35s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-brand-100 selection:text-brand-800">
+
+  <!-- Barra de progreso superior fija -->
+  <div class="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md border-b border-gray-200 shadow-sm">
+    <div class="max-w-3xl mx-auto px-4 py-2.5 flex items-center justify-between text-xs sm:text-sm">
+      <div class="flex items-center gap-2 font-medium text-gray-700">
+        <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-brand-600 text-white font-bold text-xs">LP</span>
+        <span id="nav-status-text">Sección 1 de 2: Datos Sociodemográficos</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="progress-percentage" class="font-semibold text-brand-600">0% completado</span>
+        <button type="button" onclick="toggleAdminView()" id="btn-admin-toggle" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium text-gray-600 hover:text-brand-700 hover:bg-brand-50 border border-gray-200 transition-colors" title="Ver respuestas recopiladas y exportar CSV">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+          <span class="hidden sm:inline">Panel Investigador</span>
+          <span id="saved-count-badge" class="bg-brand-100 text-brand-700 px-1.5 py-0.2 rounded-full font-bold text-[11px]">0</span>
+        </button>
+      </div>
+    </div>
+    <!-- Línea de progreso -->
+    <div class="w-full bg-gray-200 h-1.5">
+      <div id="top-progress-bar" class="bg-brand-600 h-1.5 transition-all duration-300 ease-out" style="width: 10%"></div>
+    </div>
+  </div>
+
+  <!-- Contenedor Principal -->
+  <main class="flex-grow max-w-3xl w-full mx-auto px-4 pt-16 pb-16">
+
+    <!-- Notificación Toast (Reemplaza cualquier alert/confirm) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- =====================================================================
+         VISTA 1: CUESTIONARIO PARA ESTUDIANTES
+    ====================================================================== -->
+    <div id="survey-view" class="space-y-5 animate-fade-in">
+
+      <!-- Tarjeta de Encabezado estilo Google Forms -->
+      <header class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+        <div class="h-3 bg-gradient-to-r from-brand-600 via-indigo-500 to-purple-600"></div>
+        <div class="p-6 sm:p-8">
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-brand-50 text-brand-700 border border-brand-100">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+              100% Anónimo
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              Tiempo estimado: 3 minutos
+            </span>
+            <span id="sheets-connection-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              Conectado a Google Sheets
+            </span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight leading-snug">
+            Cuestionario sobre Establecimiento de Límites Personales y Asertividad en el Entorno Universitario
+          </h1>
+          <p class="mt-3 text-sm sm:text-base text-gray-600 leading-relaxed">
+            Estimado/a estudiante, el presente cuestionario tiene como objetivo conocer cómo gestionas tus límites personales, tus responsabilidades y tu comunicación asertiva frente a las solicitudes de tus compañeros en la universidad.
+          </p>
+          <p class="mt-2 text-sm text-gray-500">
+            No existen respuestas correctas o incorrectas. Tus datos son estrictamente anónimos y se emplearán exclusivamente con fines académicos.
+          </p>
+          <div class="mt-5 pt-4 border-t border-gray-100 flex items-center justify-between text-xs text-red-600 font-medium">
+            <span>* Indica que la pregunta es obligatoria</span>
+            <span class="text-gray-400 font-normal">No se recopilan correos electrónicos</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Formulario -->
+      <form id="academic-survey-form" novalidate>
+
+        <!-- ===============================================================
+             SECCIÓN 1: DATOS SOCIODEMOGRÁFICOS
+        ================================================================ -->
+        <section id="section-1" class="space-y-4 animate-fade-in">
+          <!-- Banner de Sección 1 -->
+          <div class="bg-brand-700 text-white rounded-2xl p-5 shadow-sm">
+            <div class="text-xs uppercase tracking-wider font-semibold text-brand-200">Sección 1 de 2</div>
+            <h2 class="text-lg sm:text-xl font-bold mt-0.5">Datos Sociodemográficos</h2>
+            <p class="text-xs sm:text-sm text-brand-100 mt-1">Información general para caracterizar la muestra de estudio de forma anónima.</p>
+          </div>
+
+          <!-- S1 - P1: Edad -->
+          <div id="card-s1_age" class="question-card bg-white rounded-2xl p-6 shadow-sm border border-gray-200 border-l-4 border-l-transparent">
+            <label for="s1_age" class="block text-base font-medium text-gray-900">
+              1. Edad (en años cumplidos) <span class="text-red-500">*</span>
+            </label>
+            <p class="text-xs text-gray-500 mt-1">Ingresa un valor numérico entre 15 y 99 años.</p>
+            <div class="mt-4 max-w-xs">
+              <input type="number" id="s1_age" name="s1_age" min="15" max="99" placeholder="Ej. 20"
+                class="w-full px-4 py-2.5 text-sm text-gray-900 bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition-all"
+                oninput="clearError('s1_age'); updateProgress();">
+            </div>
+            <p id="err-s1_age" class="hidden mt-2 text-xs text-red-600 font-medium flex items-center gap-1">
+              <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+              <span>Por favor, ingresa una edad válida entre 15 y 99 años.</span>
+            </p>
+          </div>
+
+          <!-- S1 - P2: Género -->
+          <div id="card-s1_gender" class="question-card bg-white rounded-2xl p-6 shadow-sm border border-gray-200 border-l-4 border-l-transparent">
+            <fieldset>
+              <legend class="text-base font-medium text-gray-900">
+                2. Género <span class="text-red-500">*</span>
+              </legend>
+              <div class="mt-4 space-y-2.5">
+                <label class="flex items-center gap-3 p-3 rounded-xl border border-gray-100 hover:bg-brand-50/50 cursor-pointer transition-colors">
+                  <input type="radio" name="s1_gender" value="Femenino" onchange="clearError('s1_gender'); updateProgress();">
+                  <span class="text-sm text-gray-800">Femenino</span>
+                </label>
+                <label class="flex items-center gap-3 p-3 rounded-xl border border-gray-100 hover:bg-brand-50/50 cursor-pointer transition-colors">
+                  <input type="radio" name="s1_gender" value="Masculino" onchange="clearError('s1_gender'); updateProgress();">
+                  <span class="text-sm text-gray-800">Masculino</span>
+                </label>
+                <label class="flex items-center gap-3 p-3 rounded-xl border border-gray-100 hover:bg-brand-50/50 cursor-pointer transition-colors">
+                  <input type="radio" name="s1_gender" value="No binario" onchange="clearError('s1_gender'); updateProgress();">
+                  <span class="text-sm text-gray-800">No binario</span>
+                </label>
+                <label class="flex items-center gap-3 p-3 rounded-xl border border-gray-100 hover:bg-brand-50/50 cursor-pointer transition-colors">
+                  <input type="radio" name="s1_gender" value="Prefiero no decirlo" onchange="clearError('s1_gender'); updateProgress();">
+                  <span class="text-sm text-gray-800">Prefiero no decirlo</span>
+                </label>
+              </div>
+            </fieldset>
+            <p id="err-s1_gender" class="hidden mt-3 text-xs text-red-600 font-medium flex items-center gap-1">
+              <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+              <span>Esta pregunta es obligatoria. Selecciona una opción.</span>
+            </p>
+          </div>
+
+          <!-- S1 - P3: Área de conocimiento o facultad -->
+          <div id="card-s1_faculty" class="question-card bg-white rounded-2xl p-6 shadow-sm border border-gray-200 border-l-4 border-l-transparent">
+            <label for="s1_faculty" class="block text-base font-medium text-gray-900">
+              3. Área de conocimiento o facultad a la que perteneces <span class="text-red-500">*</span>
+            </label>
+            <div class="mt-4 max-w-md">
+              <select id="s1_faculty" name="s1_faculty" onchange="clearError('s1_faculty'); updateProgress();"
+                class="w-full px-4 py-3 text-sm text-gray-900 bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition-all cursor-pointer">
+                <option value="" disabled selected>Elige una opción...</option>
+                <option value="Ciencias Sociales y Humanidades">Ciencias Sociales y Humanidades</option>
+                <option value="Ingeniería y Tecnología">Ingeniería y Tecnología</option>
+                <option value="Ciencias de la Salud">Ciencias de la Salud</option>
+                <option value="Ciencias Económicas y Empresariales">Ciencias Económicas y Empresariales</option>
+                <option value="Ciencias Exactas y Naturales">Ciencias Exactas y Naturales</option>
+                <option value="Arte y Diseño">Arte y Diseño</option>
+                <option value="Otra">Otra</option>
+              </select>
+            </div>
+            <p id="err-s1_faculty" class="hidden mt-2 text-xs text-red-600 font-medium flex items-center gap-1">
+              <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+              <span>Por favor, selecciona tu área de conocimiento.</span>
+            </p>
+          </div>
+
+          <!-- S1 - P4: Nivel académico -->
+          <div id="card-s1_level" class="question-card bg-white rounded-2xl p-6 shadow-sm border border-gray-200 border-l-4 border-l-transparent">
+            <fieldset>
+              <legend class="text-base font-medium text-gray-900">
+                4. Nivel académico que cursas actualmente <span class="text-red-500">*</span>
+              </legend>
+              <div class="mt-4 space-y-2.5">
+                <label class="flex items-center gap-3 p-3 rounded-xl border border-gray-100 hover:bg-brand-50/50 cursor-pointer transition-colors">
+                  <input type="radio" name="s1_level" value="Primer año / Semestres iniciales (1.º - 2.º)" onchange="clearError('s1_level'); updateProgress();">
+                  <span class="text-sm text-gray-800">Primer año / Semestres iniciales (1.º - 2.º)</span>
+                </label>
+                <label class="flex items-center gap-3 p-3 rounded-xl border border-gray-100 hover:bg-brand-50/50 cursor-pointer transition-colors">
+                  <input type="radio" name="s1_level" value="Años intermedios (3.º - 6.º semestre)" onchange="clearError('s1_level'); updateProgress();">
+                  <span class="text-sm text-gray-800">Años intermedios (3.º - 6.º semestre)</span>
+                </label>
+                <label class="flex items-center gap-3 p-3 rounded-xl border border-gray-100 hover:bg-brand-50/50 cursor-pointer transition-colors">
+                  <input type="radio" name="s1_level" value="Años finales / Egreso (7.º semestre en adelante)" onchange="clearError('s1_level'); updateProgress();">
+                  <span class="text-sm text-gray-800">Años finales / Egreso (7.º semestre en adelante)</span>
+                </label>
+                <label class="flex items-center gap-3 p-3 rounded-xl border border-gray-100 hover:bg-brand-50/50 cursor-pointer transition-colors">
+                  <input type="radio" name="s1_level" value="Posgrado (Maestría / Doctorado)" onchange="clearError('s1_level'); updateProgress();">
+                  <span class="text-sm text-gray-800">Posgrado (Maestría / Doctorado)</span>
+                </label>
+              </div>
+            </fieldset>
+            <p id="err-s1_level" class="hidden mt-3 text-xs text-red-600 font-medium flex items-center gap-1">
+              <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+              <span>Esta pregunta es obligatoria. Selecciona tu nivel académico.</span>
+            </p>
+          </div>
+
+          <!-- S1 - P5: Tipo de institución universitaria -->
+          <div id="card-s1_institution" class="question-card bg-white rounded-2xl p-6 shadow-sm border border-gray-200 border-l-4 border-l-transparent">
+            <fieldset>
+              <legend class="text-base font-medium text-gray-900">
+                5. Tipo de institución universitaria <span class="text-red-500">*</span>
+              </legend>
+              <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="flex items-center gap-3 p-3.5 rounded-xl border border-gray-200 hover:border-brand-300 hover:bg-brand-50/50 cursor-pointer transition-colors">
+                  <input type="radio" name="s1_institution" value="Pública" onchange="clearError('s1_institution'); updateProgress();">
+                  <span class="text-sm font-medium text-gray-800">Pública</span>
+                </label>
+                <label class="flex items-center gap-3 p-3.5 rounded-xl border border-gray-200 hover:border-brand-300 hover:bg-brand-50/50 cursor-pointer transition-colors">
+                  <input type="radio" name="s1_institution" value="Privada" onchange="clearError('s1_institution'); updateProgress();">
+                  <span class="text-sm font-medium text-gray-800">Privada</span>
+                </label>
+              </div>
+            </fieldset>
+            <p id="err-s1_institution" class="hidden mt-3 text-xs text-red-600 font-medium flex items-center gap-1">
+              <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+              <span>Por favor, indica el tipo de institución universitaria.</span>
+            </p>
+          </div>
+
+          <!-- Botones de navegación Sección 1 -->
+          <div class="pt-2 flex items-center justify-between">
+            <button type="button" onclick="confirmResetForm()" class="px-4 py-2.5 text-xs sm:text-sm font-medium text-gray-500 hover:text-gray-800 hover:bg-gray-200/60 rounded-xl transition-colors">
+              Borrar formulario
+            </button>
+            <button type="button" onclick="goToSection2()" class="inline-flex items-center gap-2 px-6 py-3 bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm rounded-xl shadow-sm hover:shadow transition-all">
+              <span>Siguiente sección</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+            </button>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             SECCIÓN 2: ESTABLECIMIENTO DE LÍMITES Y ASERTIVIDAD
+        ================================================================ -->
+        <section id="section-2" class="hidden space-y-4 animate-fade-in">
+          <!-- Banner de Sección 2 -->
+          <div class="bg-brand-700 text-white rounded-2xl p-5 shadow-sm">
+            <div class="text-xs uppercase tracking-wider font-semibold text-brand-200">Sección 2 de 2</div>
+            <h2 class="text-lg sm:text-xl font-bold mt-0.5">Establecimiento de Límites y Asertividad con Compañeros</h2>
+            <p class="text-xs sm:text-sm text-brand-100 mt-1">Lee atentamente cada pregunta y selecciona la opción (A - E) que mejor refleje la frecuencia con la que te ocurre en la universidad.</p>
+          </div>
+
+          <!-- Contenedor donde se renderizan dinámicamente las 10 preguntas exactas -->
+          <div id="section-2-questions-container" class="space-y-4"></div>
+
+          <!-- Botones de navegación Sección 2 -->
+          <div class="pt-2 flex items-center justify-between gap-3">
+            <button type="button" id="btn-back-s1" onclick="goToSection1()" class="inline-flex items-center gap-2 px-5 py-3 bg-white hover:bg-gray-50 text-gray-700 font-medium text-sm border border-gray-300 rounded-xl shadow-sm transition-all">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+              <span>Atrás</span>
+            </button>
+
+            <button type="submit" id="btn-submit-survey" class="inline-flex items-center gap-2 px-7 py-3 bg-brand-600 hover:bg-brand-700 disabled:opacity-70 disabled:cursor-not-allowed text-white font-semibold text-sm rounded-xl shadow-md hover:shadow-lg transition-all">
+              <span id="btn-submit-text">Enviar respuestas</span>
+              <svg id="btn-submit-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+              <svg id="btn-submit-spinner" class="hidden animate-spin w-4 h-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+            </button>
+          </div>
+        </section>
+
+      </form>
+    </div>
+
+    <!-- =====================================================================
+         VISTA 2: PANTALLA DE CONFIRMACIÓN Y RESUMEN DE RESPUESTAS
+    ====================================================================== -->
+    <div id="confirmation-view" class="hidden space-y-6 animate-fade-in">
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+        <div class="h-3 bg-gradient-to-r from-emerald-500 to-brand-600"></div>
+        <div class="p-6 sm:p-8 text-center">
+          <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+          </div>
+          <h2 class="text-2xl font-bold text-gray-900">¡Gracias por tu participación!</h2>
+          <p class="mt-2 text-sm sm:text-base text-gray-600 max-w-lg mx-auto">
+            Tus respuestas sobre el establecimiento de límites personales y asertividad han sido enviadas exitosamente a la base de datos en <strong>Google Sheets</strong> y respaldadas localmente de forma anónima.
+          </p>
+          <div id="cloud-sync-status-pill" class="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            <span>Sincronizado con Google Sheets</span>
+          </div>
+          <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <button type="button" onclick="startNewResponse()" class="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm rounded-xl shadow-sm transition-all">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+              <span>Enviar otra respuesta</span>
+            </button>
+            <button type="button" onclick="toggleAdminView()" class="inline-flex items-center gap-2 px-5 py-2.5 bg-white hover:bg-gray-50 text-gray-700 font-medium text-sm border border-gray-300 rounded-xl transition-all">
+              <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+              <span>Ver resultados recopilados</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resumen individual de la respuesta recién enviada -->
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 sm:p-8">
+        <div class="flex items-center justify-between border-b border-gray-100 pb-4 mb-5">
+          <div>
+            <h3 class="text-lg font-bold text-gray-900">Resumen de tus respuestas</h3>
+            <p class="text-xs text-gray-500 mt-0.5" id="summary-timestamp">Registrado el --</p>
+          </div>
+          <span class="px-3 py-1 bg-brand-50 text-brand-700 text-xs font-semibold rounded-full">Comprobante de envío</span>
+        </div>
+        <div id="summary-content" class="space-y-4 text-sm"></div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         VISTA 3: PANEL DEL INVESTIGADOR / RESULTADOS Y EXPORTACIÓN CSV
+    ====================================================================== -->
+    <div id="admin-view" class="hidden space-y-6 animate-fade-in">
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+        <div class="h-3 bg-gradient-to-r from-slate-800 to-brand-700"></div>
+        <div class="p-6 sm:p-8">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-brand-50 text-brand-700 text-xs font-semibold uppercase tracking-wide">Modo Investigación</span>
+              <h2 class="text-2xl font-bold text-gray-900 mt-1">Panel de Resultados Recopilados</h2>
+              <p class="text-sm text-gray-600 mt-1">Analiza la distribución de respuestas (Nunca a Siempre) y exporta la matriz completa con puntajes Likert (1-5) a CSV / Excel.</p>
+            </div>
+            <button type="button" onclick="toggleAdminView()" class="self-start sm:self-center inline-flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium text-sm rounded-xl transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+              <span>Volver al formulario</span>
+            </button>
+          </div>
+
+          <!-- Métricas rápidas -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
+            <div class="p-4 rounded-xl bg-brand-50/70 border border-brand-100">
+              <div class="text-xs font-medium text-brand-700">Total Respuestas</div>
+              <div id="stat-total" class="text-2xl font-bold text-brand-900 mt-1">0</div>
+            </div>
+            <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100">
+              <div class="text-xs font-medium text-emerald-700">Puntaje Promedio (1-5)</div>
+              <div id="stat-avg-score" class="text-2xl font-bold text-emerald-900 mt-1">-</div>
+            </div>
+            <div class="p-4 rounded-xl bg-purple-50/70 border border-purple-100">
+              <div class="text-xs font-medium text-purple-700">Área Predominante</div>
+              <div id="stat-top-faculty" class="text-sm sm:text-base font-bold text-purple-900 mt-1 truncate">-</div>
+            </div>
+            <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-100">
+              <div class="text-xs font-medium text-amber-700">Edad Promedio</div>
+              <div id="stat-avg-age" class="text-2xl font-bold text-amber-900 mt-1">-</div>
+            </div>
+          </div>
+
+          <!-- Barra de herramientas del investigador -->
+          <div class="mt-6 pt-5 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="exportToCSV()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-sm transition-all">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                <span>Descargar CSV (Excel)</span>
+              </button>
+              <button type="button" onclick="loadSampleData()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-brand-50 hover:bg-brand-100 text-brand-700 font-medium text-xs sm:text-sm rounded-xl border border-brand-200 transition-all">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                <span>Cargar 5 respuestas de ejemplo</span>
+              </button>
+            </div>
+            <button type="button" onclick="clearAllStoredData()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-red-600 hover:bg-red-50 rounded-xl border border-transparent hover:border-red-200 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+              <span>Limpiar datos</span>
+            </button>
+          </div>
+
+          <!-- Configuración y prueba de conexión con Google Sheets -->
+          <div class="mt-5 p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Webhook de Google Sheets (Apps Script)</h4>
+              </div>
+              <span class="text-[11px] text-slate-500">Envío automático en tiempo real</span>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="url" id="webhook-url-input" class="flex-grow px-3 py-2 text-xs font-mono text-slate-700 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="https://script.google.com/macros/s/.../exec">
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="saveWebhookUrl()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium rounded-lg transition-colors">
+                  Guardar URL
+                </button>
+                <button type="button" id="btn-test-webhook" onclick="testGoogleSheetsConnection()" class="px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold rounded-lg transition-colors">
+                  Probar envío
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resumen visual por pregunta (Barras de distribución A-E) -->
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-5 border-b border-gray-100">
+          <div>
+            <h3 class="text-lg font-bold text-gray-900">Distribución de Respuestas por Pregunta</h3>
+            <p class="text-xs text-gray-500 mt-0.5">Porcentaje y conteo de respuestas seleccionadas en cada ítem (P1 - P10).</p>
+          </div>
+          <!-- Leyenda de colores -->
+          <div class="flex flex-wrap items-center gap-2 text-[11px] font-medium text-gray-600">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>A) Nunca</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>B) Casi nunca</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>C) A veces</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>D) Casi siempre</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>E) Siempre</span>
+          </div>
+        </div>
+        <div id="question-bars-container" class="space-y-5">
+          <!-- Renderizado dinámicamente -->
+        </div>
+      </div>
+
+      <!-- Tabla de respuestas -->
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+        <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+          <h3 class="text-base font-bold text-gray-900">Registro Individual de Participantes</h3>
+          <span class="text-xs text-gray-500">Almacenamiento local seguro</span>
+        </div>
+        <div id="admin-table-container" class="overflow-x-auto">
+          <!-- Renderizado dinámicamente -->
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Pie de página -->
+  <footer class="max-w-3xl w-full mx-auto px-4 py-6 text-center text-xs text-gray-400">
+    Instrumento de Investigación Académica • Establecimiento de Límites Personales y Asertividad en el Entorno Universitario
+  </footer>
+
+  <!-- Modal de Confirmación Personalizado (Sin alert/confirm nativo) -->
+  <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-gray-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-gray-100 animate-fade-in">
+      <h3 id="modal-title" class="text-lg font-bold text-gray-900">Confirmar acción</h3>
+      <p id="modal-body" class="mt-2 text-sm text-gray-600 leading-relaxed">¿Estás seguro de continuar?</p>
+      <div class="mt-6 flex items-center justify-end gap-3">
+        <button type="button" onclick="closeModal()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors">
+          Cancelar
+        </button>
+        <button type="button" id="modal-confirm-btn" class="px-4 py-2 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-xl transition-colors">
+          Confirmar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // ESTADO GLOBAL Y CONSTANTES DEL CUESTIONARIO
+    // =========================================================================
+    const STORAGE_KEY = 'encuesta_limites_universitarios_v1';
+    const WEBHOOK_STORAGE_KEY = 'encuesta_limites_webhook_url_v1';
+    const DEFAULT_GOOGLE_SHEETS_URL = 'https://script.google.com/macros/s/AKfycbxfZRlHcgEJ7poK3BtO4KkqwbwSpgdtVEY1k9-SFCYCd6MF3CJCiAe1piWDLsVRb7o/exec';
+
+    let currentSection = 1;
+    let isAdminOpen = false;
+    let lastSubmittedRecord = null;
+    let isSubmitting = false;
+
+    // Las 5 opciones exactas con su letra, etiqueta y puntaje Likert (1-5)
+    const SCALE_OPTIONS = [
+      { letter: 'A', label: 'Nunca', score: 1, barColor: 'bg-slate-400' },
+      { letter: 'B', label: 'Casi nunca', score: 2, barColor: 'bg-sky-400' },
+      { letter: 'C', label: 'A veces', score: 3, barColor: 'bg-indigo-500' },
+      { letter: 'D', label: 'Casi siempre', score: 4, barColor: 'bg-amber-500' },
+      { letter: 'E', label: 'Siempre', score: 5, barColor: 'bg-rose-500' }
+    ];
+
+    // Las 10 preguntas exactas proporcionadas por el usuario
+    const SURVEY_QUESTIONS = [
+      {
+        id: 'p1',
+        number: 1,
+        text: 'Pregunta 1. ¿Te resulta difícil decir «no» cuando un compañero te pide un favor?'
+      },
+      {
+        id: 'p2',
+        number: 2,
+        text: 'Pregunta 2. ¿Has aceptado ayudar a un compañero aunque tuvieras otras responsabilidades pendientes?'
+      },
+      {
+        id: 'p3',
+        number: 3,
+        text: 'Pregunta 3. ¿Sientes culpa cuando rechazas una petición de tus compañeros?'
+      },
+      {
+        id: 'p4',
+        number: 4,
+        text: 'Pregunta 4. ¿Te preocupa que tus compañeros se molesten contigo cuando no puedes ayudarlos?'
+      },
+      {
+        id: 'p5',
+        number: 5,
+        text: 'Pregunta 5. ¿Has dejado de realizar alguna actividad personal o académica por atender las solicitudes de tus compañeros?'
+      },
+      {
+        id: 'p6',
+        number: 6,
+        text: 'Pregunta 6. ¿Te cuesta expresar cuando algo que hacen o piden tus compañeros te incomoda?'
+      },
+      {
+        id: 'p7',
+        number: 7,
+        text: 'Pregunta 7. ¿Aceptas responsabilidades grupales adicionales para evitar conflictos con tus compañeros?'
+      },
+      {
+        id: 'p8',
+        number: 8,
+        text: 'Pregunta 8. ¿Consideras que tus compañeros respetan tus límites personales cuando expresas que no puedes ayudarlos?'
+      },
+      {
+        id: 'p9',
+        number: 9,
+        text: 'Pregunta 9. ¿Has sentido estrés o sobrecarga por no saber establecer límites con tus compañeros?'
+      },
+      {
+        id: 'p10',
+        number: 10,
+        text: 'Pregunta 10. ¿Consideras que necesitas mejorar tu capacidad para establecer límites personales en el entorno universitario?'
+      }
+    ];
+
+    // =========================================================================
+    // INICIALIZACIÓN
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      renderSection2Questions();
+      updateSavedBadge();
+      updateProgress();
+      initWebhookConfig();
+
+      document.getElementById('academic-survey-form').addEventListener('submit', handleFormSubmit);
+    });
+
+    function getActiveWebhookUrl() {
+      try {
+        const saved = localStorage.getItem(WEBHOOK_STORAGE_KEY);
+        return (saved && saved.trim()) ? saved.trim() : DEFAULT_GOOGLE_SHEETS_URL;
+      } catch (e) {
+        return DEFAULT_GOOGLE_SHEETS_URL;
+      }
+    }
+
+    function initWebhookConfig() {
+      const url = getActiveWebhookUrl();
+      const inputEl = document.getElementById('webhook-url-input');
+      if (inputEl) inputEl.value = url;
+      updateConnectionBadge(Boolean(url));
+    }
+
+    function updateConnectionBadge(isConnected) {
+      const badge = document.getElementById('sheets-connection-badge');
+      if (!badge) return;
+      if (isConnected) {
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>Conectado a Google Sheets</span>';
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200';
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>Solo almacenamiento local</span>';
+      }
+    }
+
+    function saveWebhookUrl() {
+      const inputEl = document.getElementById('webhook-url-input');
+      if (!inputEl) return;
+      const val = inputEl.value.trim();
+      if (!val) {
+        localStorage.removeItem(WEBHOOK_STORAGE_KEY);
+        inputEl.value = DEFAULT_GOOGLE_SHEETS_URL;
+        updateConnectionBadge(true);
+        showToast('Se restauró la URL predeterminada de Google Sheets.', 'info');
+        return;
+      }
+      if (!val.startsWith('https://script.google.com/')) {
+        showToast('La URL debe comenzar con https://script.google.com/', 'error');
+        return;
+      }
+      localStorage.setItem(WEBHOOK_STORAGE_KEY, val);
+      updateConnectionBadge(true);
+      showToast('URL de Google Sheets guardada correctamente.', 'success');
+    }
+
+    async function testGoogleSheetsConnection() {
+      const url = getActiveWebhookUrl();
+      const btn = document.getElementById('btn-test-webhook');
+      if (!url) {
+        showToast('Configura una URL válida de Google Apps Script primero.', 'error');
+        return;
+      }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Probando...';
+      }
+
+      const testPayload = {
+        edad: 99,
+        genero: 'Prueba de conexión',
+        area: 'Verificación del sistema',
+        nivel: 'Prueba técnica',
+        institucion: 'Prueba',
+        p1_texto: 'C) A veces', p1_valor: 3,
+        p2_texto: 'C) A veces', p2_valor: 3,
+        p3_texto: 'C) A veces', p3_valor: 3,
+        p4_texto: 'C) A veces', p4_valor: 3,
+        p5_texto: 'C) A veces', p5_valor: 3,
+        p6_texto: 'C) A veces', p6_valor: 3,
+        p7_texto: 'C) A veces', p7_valor: 3,
+        p8_texto: 'C) A veces', p8_valor: 3,
+        p9_texto: 'C) A veces', p9_valor: 3,
+        p10_texto: 'C) A veces', p10_valor: 3
+      };
+
+      try {
+        await sendPayloadToGoogleSheets(url, testPayload);
+        showToast('Fila de prueba enviada a Google Sheets. Revisa tu hoja de cálculo.', 'success');
+      } catch (err) {
+        console.error('Error probando conexión:', err);
+        showToast('No se pudo contactar con Google Sheets. Verifica tu conexión a internet.', 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Probar envío';
+        }
+      }
+    }
+
+    async function sendPayloadToGoogleSheets(url, payload) {
+      await fetch(url, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: {
+          'Content-Type': 'text/plain;charset=utf-8'
+        },
+        body: JSON.stringify(payload)
+      });
+    }
+
+    /**
+     * Renderiza las 10 preguntas de la Sección 2 con tarjetas limpias tipo Google Forms
+     * y etiquetas A, B, C, D, E.
+     */
+    function renderSection2Questions() {
+      const container = document.getElementById('section-2-questions-container');
+      if (!container) return;
+
+      container.innerHTML = SURVEY_QUESTIONS.map(q => {
+        const optionsHtml = SCALE_OPTIONS.map(opt => `
+          <label class="group flex items-center gap-3 p-3 rounded-xl border border-gray-100 hover:border-brand-200 hover:bg-brand-50/50 cursor-pointer transition-colors">
+            <input type="radio" name="${q.id}" value="${opt.label}" data-score="${opt.score}" data-letter="${opt.letter}" onchange="clearError('${q.id}'); updateProgress();">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-gray-100 group-hover:bg-brand-100 text-gray-600 group-hover:text-brand-700 font-semibold text-xs transition-colors">
+              ${opt.letter}
+            </span>
+            <span class="text-sm text-gray-800">${opt.label}</span>
+          </label>
+        `).join('');
+
+        return `
+          <div id="card-${q.id}" class="question-card bg-white rounded-2xl p-6 shadow-sm border border-gray-200 border-l-4 border-l-transparent">
+            <fieldset>
+              <legend class="text-base font-medium text-gray-900 leading-snug">
+                ${escapeHTML(q.text)} <span class="text-red-500">*</span>
+              </legend>
+              <div class="mt-4 space-y-2">
+                ${optionsHtml}
+              </div>
+            </fieldset>
+            <p id="err-${q.id}" class="hidden mt-3 text-xs text-red-600 font-medium flex items-center gap-1">
+              <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+              <span>Esta pregunta es obligatoria. Selecciona una opción (A - E).</span>
+            </p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // NAVEGACIÓN Y VALIDACIÓN POR SECCIONES
+    // =========================================================================
+    function validateSection1() {
+      let isValid = true;
+      let firstErrorElement = null;
+
+      // 1. Edad (15 - 99)
+      const ageInput = document.getElementById('s1_age');
+      const ageVal = parseInt(ageInput.value, 10);
+      if (!ageInput.value || isNaN(ageVal) || ageVal < 15 || ageVal > 99) {
+        showError('s1_age');
+        isValid = false;
+        if (!firstErrorElement) firstErrorElement = document.getElementById('card-s1_age');
+      }
+
+      // 2. Género
+      if (!getRadioValue('s1_gender')) {
+        showError('s1_gender');
+        isValid = false;
+        if (!firstErrorElement) firstErrorElement = document.getElementById('card-s1_gender');
+      }
+
+      // 3. Facultad
+      const facultySelect = document.getElementById('s1_faculty');
+      if (!facultySelect.value) {
+        showError('s1_faculty');
+        isValid = false;
+        if (!firstErrorElement) firstErrorElement = document.getElementById('card-s1_faculty');
+      }
+
+      // 4. Nivel académico
+      if (!getRadioValue('s1_level')) {
+        showError('s1_level');
+        isValid = false;
+        if (!firstErrorElement) firstErrorElement = document.getElementById('card-s1_level');
+      }
+
+      // 5. Institución
+      if (!getRadioValue('s1_institution')) {
+        showError('s1_institution');
+        isValid = false;
+        if (!firstErrorElement) firstErrorElement = document.getElementById('card-s1_institution');
+      }
+
+      if (!isValid && firstErrorElement) {
+        firstErrorElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        showToast('Completa todos los datos sociodemográficos obligatorios.', 'error');
+      }
+
+      return isValid;
+    }
+
+    function validateSection2() {
+      let isValid = true;
+      let firstErrorElement = null;
+
+      SURVEY_QUESTIONS.forEach(q => {
+        if (!getRadioValue(q.id)) {
+          showError(q.id);
+          isValid = false;
+          if (!firstErrorElement) firstErrorElement = document.getElementById(`card-${q.id}`);
+        }
+      });
+
+      if (!isValid && firstErrorElement) {
+        firstErrorElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        showToast('Por favor, responde las 10 preguntas antes de enviar.', 'error');
+      }
+
+      return isValid;
+    }
+
+    function goToSection2() {
+      if (!validateSection1()) return;
+
+      currentSection = 2;
+      document.getElementById('section-1').classList.add('hidden');
+      document.getElementById('section-2').classList.remove('hidden');
+      document.getElementById('nav-status-text').textContent = 'Sección 2 de 2: Límites y Asertividad';
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goToSection1() {
+      currentSection = 1;
+      document.getElementById('section-2').classList.add('hidden');
+      document.getElementById('section-1').classList.remove('hidden');
+      document.getElementById('nav-status-text').textContent = 'Sección 1 de 2: Datos Sociodemográficos';
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // ENVÍO DEL FORMULARIO Y ALMACENAMIENTO
+    // =========================================================================
+    function setSubmitLoadingState(loading) {
+      isSubmitting = loading;
+      const submitBtn = document.getElementById('btn-submit-survey');
+      const backBtn = document.getElementById('btn-back-s1');
+      const btnText = document.getElementById('btn-submit-text');
+      const btnIcon = document.getElementById('btn-submit-icon');
+      const btnSpinner = document.getElementById('btn-submit-spinner');
+
+      if (submitBtn) submitBtn.disabled = loading;
+      if (backBtn) backBtn.disabled = loading;
+
+      if (loading) {
+        if (btnText) btnText.textContent = 'Enviando a Google Sheets...';
+        if (btnIcon) btnIcon.classList.add('hidden');
+        if (btnSpinner) btnSpinner.classList.remove('hidden');
+      } else {
+        if (btnText) btnText.textContent = 'Enviar respuestas';
+        if (btnIcon) btnIcon.classList.remove('hidden');
+        if (btnSpinner) btnSpinner.classList.add('hidden');
+      }
+    }
+
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+      if (isSubmitting) return;
+      if (!validateSection2()) return;
+
+      setSubmitLoadingState(true);
+
+      const responsesObj = {};
+      let sumScore = 0;
+
+      const ageVal = parseInt(document.getElementById('s1_age').value, 10);
+      const genderVal = getRadioValue('s1_gender');
+      const facultyVal = document.getElementById('s1_faculty').value;
+      const levelVal = getRadioValue('s1_level');
+      const institutionVal = getRadioValue('s1_institution');
+
+      // Payload exacto esperado por el script de Google Apps Script
+      const sheetsPayload = {
+        edad: ageVal,
+        genero: genderVal,
+        area: facultyVal,
+        nivel: levelVal,
+        institucion: institutionVal
+      };
+
+      SURVEY_QUESTIONS.forEach(q => {
+        const checked = document.querySelector(`input[name="${q.id}"]:checked`);
+        const label = checked.value;
+        const score = parseInt(checked.getAttribute('data-score'), 10);
+        const letter = checked.getAttribute('data-letter');
+        const fullLabel = `${letter}) ${label}`;
+        sumScore += score;
+
+        responsesObj[q.id] = {
+          letter: letter,
+          label: label,
+          score: score
+        };
+
+        sheetsPayload[`${q.id}_texto`] = fullLabel;
+        sheetsPayload[`${q.id}_valor`] = score;
+      });
+
+      const record = {
+        id: 'ENC-' + Date.now().toString(36).toUpperCase(),
+        timestamp: new Date().toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' }),
+        isoDate: new Date().toISOString(),
+        sociodemographic: {
+          age: ageVal,
+          gender: genderVal,
+          faculty: facultyVal,
+          level: levelVal,
+          institution: institutionVal
+        },
+        responses: responsesObj,
+        totalScore: sumScore,
+        averageScore: Number((sumScore / SURVEY_QUESTIONS.length).toFixed(2)),
+        syncedToSheets: false
+      };
+
+      const webhookUrl = getActiveWebhookUrl();
+      let syncedSuccess = false;
+
+      if (webhookUrl) {
+        try {
+          await sendPayloadToGoogleSheets(webhookUrl, sheetsPayload);
+          syncedSuccess = true;
+          record.syncedToSheets = true;
+        } catch (error) {
+          console.error('Error al enviar a Google Sheets:', error);
+          syncedSuccess = false;
+        }
+      }
+
+      saveRecordToStorage(record);
+      lastSubmittedRecord = record;
+      setSubmitLoadingState(false);
+      renderConfirmationView(record, syncedSuccess);
+
+      if (syncedSuccess) {
+        showToast('¡Respuestas enviadas a Google Sheets y guardadas localmente!', 'success');
+      } else {
+        showToast('Guardado localmente. No se pudo confirmar el envío a la nube.', 'info');
+      }
+    }
+
+    function renderConfirmationView(record, syncedSuccess = true) {
+      document.getElementById('survey-view').classList.add('hidden');
+      document.getElementById('admin-view').classList.add('hidden');
+      document.getElementById('confirmation-view').classList.remove('hidden');
+      isAdminOpen = false;
+
+      const syncPill = document.getElementById('cloud-sync-status-pill');
+      if (syncPill) {
+        if (syncedSuccess) {
+          syncPill.className = 'mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+          syncPill.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg><span>Sincronizado con Google Sheets</span>';
+        } else {
+          syncPill.className = 'mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200';
+          syncPill.innerHTML = '<span>Respaldado en este navegador (sin conexión a Google Sheets)</span>';
+        }
+      }
+
+      document.getElementById('nav-status-text').textContent = 'Cuestionario completado';
+      document.getElementById('progress-percentage').textContent = '100% completado';
+      document.getElementById('top-progress-bar').style.width = '100%';
+      document.getElementById('summary-timestamp').textContent = `ID: ${record.id} • Registrado el ${record.timestamp}`;
+
+      const questionsSummaryHtml = SURVEY_QUESTIONS.map(q => {
+        const ans = record.responses[q.id];
+        return `
+          <div class="py-2.5 border-b border-gray-200/70 last:border-b-0 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+            <span class="text-xs sm:text-sm text-gray-700 pr-2">${escapeHTML(q.text)}</span>
+            <span class="self-start sm:self-center shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-brand-50 text-brand-800 font-semibold text-xs border border-brand-100">
+              <span>${ans.letter})</span>
+              <span>${ans.label}</span>
+            </span>
+          </div>
+        `;
+      }).join('');
+
+      const summaryEl = document.getElementById('summary-content');
+      summaryEl.innerHTML = `
+        <div class="bg-gray-50 rounded-xl p-4 border border-gray-100">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-brand-700 mb-2.5">Sección 1: Perfil Sociodemográfico</h4>
+          <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-xs sm:text-sm">
+            <div><dt class="text-gray-500">Edad:</dt><dd class="font-medium text-gray-900">${record.sociodemographic.age} años</dd></div>
+            <div><dt class="text-gray-500">Género:</dt><dd class="font-medium text-gray-900">${record.sociodemographic.gender}</dd></div>
+            <div><dt class="text-gray-500">Área / Facultad:</dt><dd class="font-medium text-gray-900">${record.sociodemographic.faculty}</dd></div>
+            <div><dt class="text-gray-500">Nivel Académico:</dt><dd class="font-medium text-gray-900">${record.sociodemographic.level}</dd></div>
+            <div><dt class="text-gray-500">Institución:</dt><dd class="font-medium text-gray-900">${record.sociodemographic.institution}</dd></div>
+          </dl>
+        </div>
+
+        <div class="bg-gray-50 rounded-xl p-4 border border-gray-100">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-brand-700 mb-2">Sección 2: Respuestas Registradas (10 ítems)</h4>
+          <div>${questionsSummaryHtml}</div>
+        </div>
+      `;
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startNewResponse() {
+      resetFormFields();
+      document.getElementById('confirmation-view').classList.add('hidden');
+      document.getElementById('admin-view').classList.add('hidden');
+      document.getElementById('survey-view').classList.remove('hidden');
+      isAdminOpen = false;
+      goToSection1();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function confirmResetForm() {
+      openModal(
+        'Borrar respuestas actuales',
+        'Se limpiarán todos los campos que has seleccionado hasta ahora en el formulario. ¿Deseas continuar?',
+        () => {
+          resetFormFields();
+          showToast('Formulario reiniciado.', 'info');
+        }
+      );
+    }
+
+    function resetFormFields() {
+      document.getElementById('academic-survey-form').reset();
+
+      // Limpiar errores visuales
+      document.querySelectorAll('[id^="err-"]').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.error-ring').forEach(el => el.classList.remove('error-ring'));
+
+      updateProgress();
+    }
+
+    // =========================================================================
+    // BARRA DE PROGRESO DINÁMICA (5 Sociodemográficas + 10 Preguntas = 15)
+    // =========================================================================
+    function updateProgress() {
+      const totalFields = 15;
+      let completed = 0;
+
+      // S1 (5 campos)
+      const ageVal = parseInt(document.getElementById('s1_age').value, 10);
+      if (!isNaN(ageVal) && ageVal >= 15 && ageVal <= 99) completed++;
+      if (getRadioValue('s1_gender')) completed++;
+      if (document.getElementById('s1_faculty').value) completed++;
+      if (getRadioValue('s1_level')) completed++;
+      if (getRadioValue('s1_institution')) completed++;
+
+      // S2 (10 preguntas)
+      SURVEY_QUESTIONS.forEach(q => {
+        if (getRadioValue(q.id)) completed++;
+      });
+
+      const pct = Math.min(100, Math.round((completed / totalFields) * 100));
+      document.getElementById('progress-percentage').textContent = `${pct}% completado`;
+      document.getElementById('top-progress-bar').style.width = `${Math.max(5, pct)}%`;
+    }
+
+    // =========================================================================
+    // PANEL DEL INVESTIGADOR, GRÁFICAS DE DISTRIBUCIÓN Y EXPORTACIÓN CSV
+    // =========================================================================
+    function getStoredRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        console.error('Error leyendo localStorage:', e);
+        return [];
+      }
+    }
+
+    function saveRecordToStorage(record) {
+      try {
+        const records = getStoredRecords();
+        records.unshift(record);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        updateSavedBadge();
+      } catch (e) {
+        console.error('Error guardando en localStorage:', e);
+      }
+    }
+
+    function updateSavedBadge() {
+      const count = getStoredRecords().length;
+      document.getElementById('saved-count-badge').textContent = count;
+    }
+
+    function toggleAdminView() {
+      isAdminOpen = !isAdminOpen;
+      const surveyView = document.getElementById('survey-view');
+      const confirmView = document.getElementById('confirmation-view');
+      const adminView = document.getElementById('admin-view');
+
+      if (isAdminOpen) {
+        surveyView.classList.add('hidden');
+        confirmView.classList.add('hidden');
+        adminView.classList.remove('hidden');
+        document.getElementById('nav-status-text').textContent = 'Panel del Investigador';
+        renderAdminDashboard();
+      } else {
+        adminView.classList.add('hidden');
+        surveyView.classList.remove('hidden');
+        document.getElementById('nav-status-text').textContent = currentSection === 1
+          ? 'Sección 1 de 2: Datos Sociodemográficos'
+          : 'Sección 2 de 2: Límites y Asertividad';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderAdminDashboard() {
+      const records = getStoredRecords();
+      document.getElementById('stat-total').textContent = records.length;
+
+      if (records.length === 0) {
+        document.getElementById('stat-avg-score').textContent = '-';
+        document.getElementById('stat-top-faculty').textContent = '-';
+        document.getElementById('stat-avg-age').textContent = '-';
+
+        document.getElementById('question-bars-container').innerHTML = `
+          <div class="py-6 text-center text-xs sm:text-sm text-gray-400">
+            No hay datos suficientes para generar las barras de distribución.
+          </div>
+        `;
+
+        document.getElementById('admin-table-container').innerHTML = `
+          <div class="p-10 text-center">
+            <p class="text-sm font-medium text-gray-600">Aún no hay respuestas registradas en este navegador.</p>
+            <p class="text-xs text-gray-400 mt-1">Completa el cuestionario o usa el botón "Cargar 5 respuestas de ejemplo" para probar la exportación a Excel/CSV.</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Métricas globales
+      const avgGlobalScore = (records.reduce((acc, r) => acc + Number(r.averageScore || 0), 0) / records.length).toFixed(2);
+      const avgAge = (records.reduce((acc, r) => acc + Number(r.sociodemographic.age || 0), 0) / records.length).toFixed(1);
+
+      const facultyCounts = {};
+      records.forEach(r => {
+        const f = r.sociodemographic.faculty;
+        if (f) facultyCounts[f] = (facultyCounts[f] || 0) + 1;
+      });
+      const topFacultyEntry = Object.entries(facultyCounts).sort((a, b) => b[1] - a[1])[0];
+      const topFacultyName = topFacultyEntry ? topFacultyEntry[0] : 'N/A';
+
+      document.getElementById('stat-avg-score').textContent = `${avgGlobalScore} / 5`;
+      document.getElementById('stat-top-faculty').textContent = topFacultyName;
+      document.getElementById('stat-avg-age').textContent = `${avgAge} años`;
+
+      // Renderizar barras de porcentaje por cada una de las 10 preguntas
+      const barsHtml = SURVEY_QUESTIONS.map(q => {
+        const counts = { 'Nunca': 0, 'Casi nunca': 0, 'A veces': 0, 'Casi siempre': 0, 'Siempre': 0 };
+        let qSum = 0;
+
+        records.forEach(r => {
+          const ans = r.responses[q.id];
+          if (ans && counts.hasOwnProperty(ans.label)) {
+            counts[ans.label]++;
+            qSum += Number(ans.score || 0);
+          }
+        });
+
+        const qAvg = (qSum / records.length).toFixed(2);
+
+        const segmentsHtml = SCALE_OPTIONS.map(opt => {
+          const count = counts[opt.label];
+          const pct = Math.round((count / records.length) * 100);
+          if (pct === 0) return '';
+          return `
+            <div style="width: ${pct}%" class="${opt.barColor} h-full flex items-center justify-center text-[10px] font-bold text-white transition-all duration-300" title="${opt.letter}) ${opt.label}: ${count} (${pct}%)">
+              ${pct >= 10 ? `${pct}%` : ''}
+            </div>
+          `;
+        }).join('');
+
+        const pillsHtml = SCALE_OPTIONS.map(opt => {
+          const count = counts[opt.label];
+          const pct = Math.round((count / records.length) * 100);
+          return `
+            <span class="inline-flex items-center gap-1 text-[11px] text-gray-600 bg-gray-50 px-2 py-0.5 rounded-md border border-gray-200/80">
+              <span class="w-2 h-2 rounded-full ${opt.barColor}"></span>
+              <span>${opt.letter}: <strong>${count}</strong> (${pct}%)</span>
+            </span>
+          `;
+        }).join('');
+
+        return `
+          <div class="p-4 rounded-xl bg-gray-50/60 border border-gray-100">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-2">
+              <p class="text-xs sm:text-sm font-medium text-gray-900">${escapeHTML(q.text)}</p>
+              <span class="self-start sm:self-center shrink-0 text-[11px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-md">
+                Media: ${qAvg}
+              </span>
+            </div>
+            <div class="w-full h-4 bg-gray-200 rounded-full overflow-hidden flex shadow-inner">
+              ${segmentsHtml}
+            </div>
+            <div class="mt-2 flex flex-wrap gap-1.5">
+              ${pillsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('question-bars-container').innerHTML = barsHtml;
+
+      // Renderizar tabla de registros individuales
+      const rowsHtml = records.map(r => `
+        <tr class="hover:bg-gray-50 transition-colors text-xs sm:text-sm">
+          <td class="py-3.5 px-4 font-mono text-xs text-gray-500 whitespace-nowrap">${r.id}</td>
+          <td class="py-3.5 px-4 text-gray-600 whitespace-nowrap">${r.timestamp}</td>
+          <td class="py-3.5 px-4 text-gray-900 font-medium whitespace-nowrap">${r.sociodemographic.age} años • ${r.sociodemographic.gender}</td>
+          <td class="py-3.5 px-4 text-gray-700">${r.sociodemographic.faculty}</td>
+          <td class="py-3.5 px-4 text-gray-600 whitespace-nowrap">${r.sociodemographic.institution}</td>
+          <td class="py-3.5 px-4 text-center">
+            <span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold bg-brand-50 text-brand-700">
+              ${r.averageScore} / 5
+            </span>
+          </td>
+        </tr>
+      `).join('');
+
+      document.getElementById('admin-table-container').innerHTML = `
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-gray-50 border-b border-gray-200 text-xs font-semibold text-gray-600 uppercase tracking-wider">
+              <th class="py-3 px-4">ID</th>
+              <th class="py-3 px-4">Fecha</th>
+              <th class="py-3 px-4">Perfil</th>
+              <th class="py-3 px-4">Área / Facultad</th>
+              <th class="py-3 px-4">Institución</th>
+              <th class="py-3 px-4 text-center">Media Ítems</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            ${rowsHtml}
+          </tbody>
+        </table>
+      `;
+    }
+
+    /**
+     * Exporta todas las respuestas a un archivo CSV (UTF-8 con BOM) con los datos
+     * sociodemográficos y tanto la etiqueta de texto como el puntaje numérico (1-5) de P1 a P10.
+     */
+    function exportToCSV() {
+      const records = getStoredRecords();
+      if (records.length === 0) {
+        showToast('No hay respuestas para exportar todavía.', 'error');
+        return;
+      }
+
+      const headers = [
+        'ID_Respuesta',
+        'Fecha_Hora',
+        'Edad',
+        'Genero',
+        'Area_Facultad',
+        'Nivel_Academico',
+        'Tipo_Institucion'
+      ];
+
+      SURVEY_QUESTIONS.forEach(q => {
+        headers.push(`P${q.number}_Texto`);
+        headers.push(`P${q.number}_Puntaje_1_5`);
+      });
+
+      headers.push('Puntaje_Total_10_50', 'Promedio_General_1_5');
+
+      const escapeCSV = (val) => {
+        const str = String(val ?? '').replace(/"/g, '""');
+        return `"${str}"`;
+      };
+
+      const csvRows = [headers.join(';')];
+
+      records.forEach(r => {
+        const row = [
+          r.id,
+          r.timestamp,
+          r.sociodemographic.age,
+          r.sociodemographic.gender,
+          r.sociodemographic.faculty,
+          r.sociodemographic.level,
+          r.sociodemographic.institution
+        ];
+
+        SURVEY_QUESTIONS.forEach(q => {
+          const ans = r.responses[q.id] || { label: '', score: '' };
+          row.push(ans.label);
+          row.push(ans.score);
+        });
+
+        row.push(r.totalScore, r.averageScore);
+
+        csvRows.push(row.map(escapeCSV).join(';'));
+      });
+
+      const csvString = '\uFEFF' + csvRows.join('\n');
+      const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement('a');
+      const dateStr = new Date().toISOString().slice(0, 10);
+      link.setAttribute('href', url);
+      link.setAttribute('download', `Encuesta_Limites_Personales_Universitarios_${dateStr}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast(`Archivo CSV descargado (${records.length} registros).`, 'success');
+    }
+
+    function loadSampleData() {
+      const buildSampleResponses = (scoresArray) => {
+        const obj = {};
+        let sum = 0;
+        scoresArray.forEach((sc, idx) => {
+          const opt = SCALE_OPTIONS.find(o => o.score === sc) || SCALE_OPTIONS[2];
+          const qId = `p${idx + 1}`;
+          obj[qId] = { letter: opt.letter, label: opt.label, score: opt.score };
+          sum += opt.score;
+        });
+        return { responses: obj, totalScore: sum, averageScore: Number((sum / 10).toFixed(2)) };
+      };
+
+      const s1 = buildSampleResponses([4, 4, 3, 4, 3, 4, 4, 3, 4, 5]);
+      const s2 = buildSampleResponses([2, 3, 2, 2, 1, 2, 2, 4, 2, 3]);
+      const s3 = buildSampleResponses([5, 5, 4, 5, 4, 4, 5, 2, 5, 5]);
+      const s4 = buildSampleResponses([3, 4, 3, 3, 3, 3, 3, 3, 3, 4]);
+      const s5 = buildSampleResponses([1, 2, 1, 1, 1, 2, 1, 5, 1, 2]);
+
+      const samples = [
+        {
+          id: 'DEMO-001',
+          timestamp: '08/12/2026, 09:10',
+          sociodemographic: { age: 20, gender: 'Femenino', faculty: 'Ciencias Sociales y Humanidades', level: 'Años intermedios (3.º - 6.º semestre)', institution: 'Pública' },
+          ...s1
+        },
+        {
+          id: 'DEMO-002',
+          timestamp: '08/12/2026, 09:18',
+          sociodemographic: { age: 22, gender: 'Masculino', faculty: 'Ingeniería y Tecnología', level: 'Años finales / Egreso (7.º semestre en adelante)', institution: 'Privada' },
+          ...s2
+        },
+        {
+          id: 'DEMO-003',
+          timestamp: '08/12/2026, 09:25',
+          sociodemographic: { age: 18, gender: 'Femenino', faculty: 'Ciencias de la Salud', level: 'Primer año / Semestres iniciales (1.º - 2.º)', institution: 'Pública' },
+          ...s3
+        },
+        {
+          id: 'DEMO-004',
+          timestamp: '08/12/2026, 09:34',
+          sociodemographic: { age: 25, gender: 'No binario', faculty: 'Ciencias Económicas y Empresariales', level: 'Posgrado (Maestría / Doctorado)', institution: 'Privada' },
+          ...s4
+        },
+        {
+          id: 'DEMO-005',
+          timestamp: '08/12/2026, 09:45',
+          sociodemographic: { age: 21, gender: 'Masculino', faculty: 'Arte y Diseño', level: 'Años intermedios (3.º - 6.º semestre)', institution: 'Pública' },
+          ...s5
+        }
+      ];
+
+      const existing = getStoredRecords();
+      const combined = [...samples, ...existing];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(combined));
+      updateSavedBadge();
+      renderAdminDashboard();
+      showToast('Se cargaron 5 respuestas de ejemplo.', 'success');
+    }
+
+    function clearAllStoredData() {
+      const records = getStoredRecords();
+      if (records.length === 0) {
+        showToast('La base local ya está vacía.', 'info');
+        return;
+      }
+
+      openModal(
+        'Eliminar todas las respuestas',
+        `Se eliminarán permanentemente ${records.length} registro(s) guardados en este navegador. Asegúrate de haber descargado el CSV antes.`,
+        () => {
+          localStorage.removeItem(STORAGE_KEY);
+          updateSavedBadge();
+          renderAdminDashboard();
+          showToast('Todos los registros locales fueron eliminados.', 'info');
+        }
+      );
+    }
+
+    // =========================================================================
+    // UTILIDADES DE UI (ERRORES, TOASTS, MODALES)
+    // =========================================================================
+    function getRadioValue(name) {
+      const checked = document.querySelector(`input[name="${name}"]:checked`);
+      return checked ? checked.value : null;
+    }
+
+    function showError(fieldId) {
+      const card = document.getElementById(`card-${fieldId}`);
+      const err = document.getElementById(`err-${fieldId}`);
+      if (card) card.classList.add('error-ring');
+      if (err) err.classList.remove('hidden');
+    }
+
+    function clearError(fieldId) {
+      const card = document.getElementById(`card-${fieldId}`);
+      const err = document.getElementById(`err-${fieldId}`);
+      if (card) card.classList.remove('error-ring');
+      if (err) err.classList.add('hidden');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+
+      const colors = {
+        success: 'bg-emerald-800 text-white border-emerald-700',
+        error: 'bg-red-700 text-white border-red-600',
+        info: 'bg-gray-900 text-white border-gray-800'
+      };
+
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium flex items-center gap-2.5 animate-fade-in ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${escapeHTML(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    let modalConfirmCallback = null;
+
+    function openModal(title, body, onConfirm) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').textContent = body;
+      modalConfirmCallback = onConfirm;
+      document.getElementById('custom-modal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('custom-modal').classList.add('hidden');
+      modalConfirmCallback = null;
+    }
+
+    document.getElementById('modal-confirm-btn').addEventListener('click', () => {
+      if (typeof modalConfirmCallback === 'function') {
+        modalConfirmCallback();
+      }
+      closeModal();
+    });
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
